@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>漢字一覧 | Week 1 · Day 1</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20231f;
+      --muted: #767b72;
+      --paper: #f6f5f1;
+      --card: #fffefa;
+      --line: #e8e7df;
+      --green: #245c49;
+      --green-soft: #e8f0eb;
+      font-family: Inter, "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 85% 4%, rgba(228, 142, 88, .11), transparent 28rem),
+        var(--paper);
+    }
+    .shell { width: min(100% - 40px, 1050px); margin: 0 auto; }
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(32, 35, 31, .09);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 11px; color: white; background: var(--green); font-size: 20px;
+    }
+    .header-nav { display: flex; align-items: center; gap: 12px; }
+    .page-link { color: var(--green); font-size: 13px; font-weight: 750; text-decoration: none; }
+    .page-link:hover { text-decoration: underline; }
+    main { padding: 44px 0 64px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 10px 0 7px; font-size: clamp(29px, 5vw, 42px); line-height: 1.12; letter-spacing: -.055em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .toolbar {
+      display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px;
+      margin: 27px 0 12px; padding: 17px; border: 1px solid var(--line);
+      border-radius: 16px; background: var(--card);
+    }
+    .control label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    select, input {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--line);
+      border-radius: 10px; color: var(--ink); background: white; font: inherit; font-size: 13px;
+    }
+    select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 2px;
+    }
+    .list-meta { margin: 0 2px 13px; color: var(--muted); font-size: 12px; }
+    .kanji-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .kanji-card {
+      min-width: 0; padding: 19px; border: 1px solid var(--line);
+      border-radius: 17px; background: var(--card);
+      box-shadow: 0 10px 28px rgba(35, 42, 34, .04);
+    }
+    .card-heading { display: flex; align-items: center; gap: 13px; }
+    .kanji-character { margin: 0; color: var(--green); font-size: 64px; line-height: 1; }
+    .card-heading small { color: var(--muted); font-size: 11px; }
+    .kanji-number {
+      border: 0; padding: 3px 5px; border-radius: 7px;
+      color: var(--muted); background: transparent; font-size: 11px; cursor: pointer;
+    }
+    .kanji-number:hover { color: var(--green); background: var(--green-soft); }
+    .readings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+    .reading-item { padding: 10px; border-radius: 10px; background: #f5f6f1; }
+    .reading-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 10px; font-weight: 750; }
+    .reading-value { font-size: 14px; font-weight: 700; }
+    .section-heading {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin: 0 0 8px; font-size: 12px; font-weight: 800;
+    }
+    .section-heading small { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .word-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .word-item { padding: 9px 10px; border: 1px solid #efeee8; border-radius: 10px; }
+    .word-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; }
+    .word { font-size: 40px; font-weight: 750; }
+    .word-reading { color: var(--green); font-size: 18px; }
+    .word-meaning { margin: 4px 0 0; color: #4e554e; font-size: 18px; line-height: 1.6; }
+    .word-example { margin-top: 7px; }
+    .word-example-title { color: var(--green); font-size: 11px; font-weight: 750; }
+    .word-example p { margin: 5px 0 0; font-size: 20px; line-height: 1.55; overflow-wrap: anywhere; }
+    .word-example .example-translation { color: #4e554e; font-size: 18px; font-weight: 650; }
+    .word-example .example-hiragana { color: var(--muted); font-size: 14px; }
+    .empty-state { padding: 35px 15px; text-align: center; color: var(--muted); }
+    footer { padding: 0 0 30px; text-align: center; color: #9a9d94; font-size: 11px; }
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 28px, 560px); }
+      .kanji-grid { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: 1fr; gap: 11px; }
+      main { padding-top: 34px; }
+    }
+    @media (max-width: 450px) {
+      .brand { gap: 7px; font-size: 13px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .header-nav { gap: 8px; }
+      .page-link { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="brand-mark">漢</span><span>ことばノート</span></div>
+    <nav class="header-nav">
+      <a class="page-link" href="./study.html">大画面</a>
+      <a class="page-link" href="./index.html">クイズに戻る</a>
+      <a class="page-link" href="./stroke-order.html">書き順</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section>
+      <div class="eyebrow">Kanji reference</div>
+      <h1>漢字一覧</h1>
+      <p class="subtitle">音読み・訓読み・熟語・ミャンマー語の意味と例文を確認できます。<br>Kanji တစ်လုံးချင်းစီရဲ့ ဖတ်ပုံ၊ စကားလုံး၊ မြန်မာအဓိပ္ပာယ်နဲ့ ဥပမာဝါကျကို ကြည့်နိုင်ပါတယ်။</p>
+    </section>
+
+    <section class="toolbar" aria-label="List filters">
+      <div class="control">
+        <label for="lesson-select">レッスン</label>
+        <select id="lesson-select">
+          <option value="allweeks">ALL WEEKS · ALL DAYS</option>
+          <option value="week1all">WEEK 1 · ALL DAYS</option>
+          <option value="week1" selected>WEEK 1 · DAY 1</option>
+          <option value="week1day2">WEEK 1 · DAY 2</option>
+          <option value="week1day3">WEEK 1 · DAY 3</option>
+          <option value="week1day4">WEEK 1 · DAY 4</option>
+          <option value="week1day5">WEEK 1 · DAY 5</option>
+          <option value="week1day6">WEEK 1 · DAY 6</option>
+          <option value="week1day7">WEEK 1 · DAY 7</option>
+          <option value="week2all">WEEK 2 · ALL DAYS</option>
+          <option value="week2day1">WEEK 2 · DAY 1</option>
+          <option value="week2day2">WEEK 2 · DAY 2</option>
+          <option value="week2day3">WEEK 2 · DAY 3</option>
+          <option value="week2day4">WEEK 2 · DAY 4</option>
+          <option value="week2day5">WEEK 2 · DAY 5</option>
+          <option value="week2day6">WEEK 2 · DAY 6</option>
+          <option value="week2day7">WEEK 2 · DAY 7</option>
+          <option value="week3all">WEEK 3 · ALL DAYS</option>
+          <option value="week3">WEEK 3 · DAY 1</option>
+          <option value="week3day2">WEEK 3 · DAY 2</option>
+          <option value="week3day3">WEEK 3 · DAY 3</option>
+          <option value="week3day4">WEEK 3 · DAY 4</option>
+          <option value="week3day5">WEEK 3 · DAY 5</option>
+          <option value="week3day6">WEEK 3 · DAY 6</option>
+          <option value="week3day7">WEEK 3 · DAY 7</option>
+          <option value="week4all">WEEK 4 · ALL DAYS</option>
+          <option value="week4">WEEK 4 · DAY 1</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="search-input">検索 · Search</label>
+        <input id="search-input" type="search" placeholder="漢字・熟語・読み方・ミャンマー語">
+      </div>
+    </section>
+    <p class="list-meta" id="list-meta" aria-live="polite"></p>
+    <section class="kanji-grid" id="kanji-list" aria-label="Kanji list"></section>
+    <p class="empty-state" id="empty-state" hidden>該当する漢字がありません。検索内容を変えてください。</p>
+  </main>
+  <footer class="shell">ことばノート　—　漢字を見て、読み、意味を覚えよう。</footer>
+  <script src="./kanji-data.js"></script>
+  <script>
+    const lessons = window.kanjiLessons;
+    const list = document.getElementById("kanji-list");
+    const searchInput = document.getElementById("search-input");
+    const lessonSelect = document.getElementById("lesson-select");
+    const meta = document.getElementById("list-meta");
+    const emptyState = document.getElementById("empty-state");
+    const listLessonStorageKey = "kanji-list-lesson-v1";
+    const canonicalLessonKeys = [
+      "week1", "week1day2", "week1day3", "week1day4", "week1day5", "week1day6", "week1day7",
+      "week2day1", "week2day2", "week2day3", "week2day4", "week2day5", "week2day6", "week2day7",
+      "week3", "week3day2", "week3day3", "week3day4", "week3day5", "week3day6", "week3day7",
+      "week4"
+    ];
+    const canonicalKanjiNumbers = new WeakMap();
+    let canonicalNumber = 1;
+    canonicalLessonKeys.forEach((lessonKey) => {
+      lessons[lessonKey].kanji.forEach((item) => {
+        if (!canonicalKanjiNumbers.has(item)) {
+          canonicalKanjiNumbers.set(item, canonicalNumber++);
+        }
+      });
+    });
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function createKanjiCard(item, index) {
+      const card = element("article", "kanji-card");
+      const stableNumber = canonicalKanjiNumbers.get(item) || index + 1;
+      card.id = `kanji-no-${stableNumber}`;
+      const heading = element("div", "card-heading");
+      heading.append(element("h2", "kanji-character", item.character));
+      const numberButton = element("button", "kanji-number", `No. ${stableNumber}`);
+      numberButton.type = "button";
+      numberButton.title = "この漢字までスクロール";
+      numberButton.addEventListener("click", () => {
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        history.replaceState(null, "", `#kanji-no-${stableNumber}`);
+      });
+      heading.append(numberButton);
+      card.append(heading);
+
+      const readings = element("div", "readings");
+      [
+        ["音読み · Onyomi", item.on || "—"],
+        ["訓読み · Kunyomi", item.kun || "—"]
+      ].forEach(([label, value]) => {
+        const reading = element("div", "reading-item");
+        reading.append(element("span", "reading-label", label));
+        reading.append(element("span", "reading-value", value));
+        readings.append(reading);
+      });
+      card.append(readings);
+
+      const wordsHeading = element("h3", "section-heading");
+      wordsHeading.append(element("span", "", "熟語・ことば"));
+      wordsHeading.append(element("small", "", `${item.words.length} 語`));
+      card.append(wordsHeading);
+      const wordList = element("ul", "word-list");
+      item.words.forEach(([word, reading, english, myanmarMeaning, sentence, hiragana, sentenceMyanmar, extraExamples]) => {
+        const wordItem = element("li", "word-item");
+        const wordLine = element("div", "word-line");
+        wordLine.append(element("span", "word", word));
+        wordLine.append(element("span", "word-reading", reading));
+        wordItem.append(wordLine);
+        wordItem.append(element("p", "word-meaning", myanmarMeaning));
+        const example = element("div", "word-example");
+        example.append(element("div", "word-example-title", "例文 · Example sentence"));
+        example.append(element("p", "", sentence));
+        example.append(element("p", "example-translation", `မြန်မာလို：${sentenceMyanmar}`));
+        example.append(element("p", "example-hiragana", `ひらがな：${hiragana}`));
+        (extraExamples || []).forEach(([extraSentence, extraHiragana, extraMyanmar], index) => {
+          example.append(element("p", "", `${index + 2}. ${extraSentence}`));
+          example.append(element("p", "example-translation", `မြန်မာလို：${extraMyanmar}`));
+          example.append(element("p", "example-hiragana", `ひらがな：${extraHiragana}`));
+        });
+        wordItem.append(example);
+        wordList.append(wordItem);
+      });
+      card.append(wordList);
+      return card;
+    }
+
+    function renderList() {
+      const lessonKey = lessonSelect.value;
+      localStorage.setItem(listLessonStorageKey, lessonKey);
+      let lesson = lessons[lessonKey];
+      if (lessonKey === "allweeks") {
+        lesson = {
+          label: "ALL WEEKS · ALL DAYS",
+          title: "All Weeks · All Days",
+          kanji: canonicalLessonKeys.flatMap((key) => lessons[key].kanji)
+        };
+      } else if (lessonKey.endsWith("all")) {
+        const weekPrefix = lessonKey.replace("all", "");
+        const weekLessons = canonicalLessonKeys
+          .filter((key) => key === weekPrefix || key.startsWith(`${weekPrefix}day`))
+          .map((key) => lessons[key]);
+        const weekLabel = `WEEK ${weekPrefix.replace("week", "")}`;
+        lesson = {
+          label: `${weekLabel} · ALL DAYS`,
+          title: `${weekLabel} · All Days`,
+          kanji: weekLessons.flatMap((weekLesson) => weekLesson.kanji)
+        };
+      }
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const cards = lesson.kanji.map(createKanjiCard);
+      list.replaceChildren(...cards);
+      let visible = 0;
+      cards.forEach((card) => {
+        const matches = !query || card.textContent.toLocaleLowerCase().includes(query);
+        card.hidden = !matches;
+        if (matches) visible++;
+      });
+      meta.textContent = `${lesson.label} · ${visible} / ${lesson.kanji.length} 漢字`;
+      emptyState.hidden = visible !== 0;
+      document.title = `漢字一覧 | ${lesson.title}`;
+      if (location.hash.startsWith("#kanji-no-")) {
+        requestAnimationFrame(() => {
+          const target = document.querySelector(location.hash);
+          if (target && !target.hidden) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      }
+    }
+
+    lessonSelect.addEventListener("change", renderList);
+    searchInput.addEventListener("input", renderList);
+    const savedLessonKey = localStorage.getItem(listLessonStorageKey);
+    if (savedLessonKey && (
+      Object.prototype.hasOwnProperty.call(lessons, savedLessonKey)
+      || savedLessonKey === "allweeks"
+      || savedLessonKey.endsWith("all")
+    )) {
+      lessonSelect.value = savedLessonKey;
+    }
+    renderList();
+  </script>
+</body>
+</html>

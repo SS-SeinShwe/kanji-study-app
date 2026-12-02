@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>間違えた記録 | ことばノート</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20231f;
+      --muted: #767b72;
+      --paper: #f6f5f1;
+      --card: #fffefa;
+      --line: #e8e7df;
+      --green: #245c49;
+      --green-soft: #e8f0eb;
+      --red: #a64d3e;
+      font-family: Inter, "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 85% 4%, rgba(228, 142, 88, .11), transparent 28rem),
+        var(--paper);
+    }
+    .shell { width: min(100% - 40px, 900px); margin: 0 auto; }
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(32, 35, 31, .09);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 11px; color: white; background: var(--green); font-size: 20px;
+    }
+    .header-nav { display: flex; align-items: center; gap: 12px; }
+    .page-link { color: var(--green); font-size: 13px; font-weight: 750; text-decoration: none; }
+    .page-link:hover { text-decoration: underline; }
+    a:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 3px; }
+    main { padding: 44px 0 64px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 10px 0 7px; font-size: clamp(29px, 5vw, 42px); line-height: 1.12; letter-spacing: -.055em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .history-summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+      margin: 25px 0 12px; padding: 15px 18px; border: 1px solid var(--line);
+      border-radius: 14px; background: var(--card); color: var(--muted); font-size: 13px;
+    }
+    .history-record-count, .answer-totals { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+    .history-record-count strong { color: var(--ink); font-size: 16px; }
+    .answer-total strong { color: var(--green); }
+    .answer-total.incorrect strong { color: var(--red); }
+    .answer-stats-details { margin: 24px 0; }
+    .answer-stats-summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 17px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--card); cursor: pointer; font-size: 16px; font-weight: 750;
+      list-style: none;
+    }
+    .answer-stats-summary::-webkit-details-marker { display: none; }
+    .answer-stats-summary:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 2px; }
+    .answer-stats-summary-meta { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+    .answer-stats-summary .disclosure-icon { color: var(--green); font-size: 18px; }
+    .answer-stats-details[open] .disclosure-icon { transform: rotate(45deg); }
+    .answer-stats-content { padding-top: 12px; }
+    .answer-stat-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .answer-stat-card {
+      padding: 15px 17px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--card); box-shadow: 0 10px 28px rgba(35, 42, 34, .035);
+    }
+    .answer-stat-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+    .answer-stat-title { margin: 0; font-size: 19px; }
+    .answer-stat-meta { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .answer-stat-prompt { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .answer-stat-counts { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 11px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .answer-stat-counts strong { color: var(--ink); }
+    .answer-stat-counts .correct strong { color: var(--green); }
+    .answer-stat-counts .incorrect strong { color: var(--red); }
+    .record-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 11px; }
+    .record-toolbar .section-title { margin: 0; }
+    .record-sort { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .record-sort select {
+      padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px;
+      color: var(--ink); background: white; font: inherit;
+    }
+    .record-sort select:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 2px; }
+    .record-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .record-card {
+      padding: 18px; border: 1px solid var(--line); border-radius: 16px;
+      background: var(--card); box-shadow: 0 10px 28px rgba(35, 42, 34, .04);
+    }
+    .record-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; color: var(--muted); font-size: 12px; }
+    .record-lesson { color: var(--green); font-weight: 750; }
+    .record-number { color: var(--ink); font-weight: 750; }
+    .record-delete {
+      margin-left: auto; padding: 6px 10px; border: 1px solid #e8c5bd; border-radius: 8px;
+      color: var(--red); background: #fff8f6; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .record-delete:hover { background: #fbefec; }
+    .record-title { margin: 11px 0 4px; font-size: 22px; line-height: 1.4; }
+    .record-prompt { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .record-stats { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 0; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .record-stats strong { color: var(--green); }
+    .record-stats .incorrect strong { color: var(--red); }
+    .record-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .answer-box { min-width: 0; padding: 11px 13px; border-radius: 11px; background: #f5f6f1; }
+    .answer-box.wrong { background: #fbefec; }
+    .answer-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .answer-value { overflow-wrap: anywhere; font-size: 16px; font-weight: 750; }
+    .answer-box.wrong .answer-value { color: var(--red); }
+    .empty-state, .error-state {
+      padding: 40px 18px; border: 1px solid var(--line); border-radius: 16px;
+      background: var(--card); text-align: center; color: var(--muted); line-height: 1.7;
+    }
+    .error-state { color: var(--red); }
+    footer { padding: 0 0 30px; text-align: center; color: #9a9d94; font-size: 11px; }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 28px, 560px); }
+      main { padding-top: 34px; }
+      .header-nav { gap: 8px; }
+      .page-link { font-size: 11px; }
+      .record-answers { grid-template-columns: 1fr; }
+      .record-toolbar { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .brand { gap: 7px; font-size: 13px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .history-summary { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="brand-mark">漢</span><span>ことばノート</span></div>
+    <nav class="header-nav">
+      <a class="page-link" href="./index.html">クイズ</a>
+      <a class="page-link" href="./list.html">一覧</a>
+      <a class="page-link" href="./study.html">大画面</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section>
+      <div class="eyebrow">Review history</div>
+      <h1>間違えた記録</h1>
+      <p class="subtitle">回答した言葉ごとの回数と、間違えた日時・入力した答えを確認できます。<br>ဖြေထားတဲ့ စကားလုံးတစ်လုံးချင်းစီရဲ့ အကြိမ်ရေနဲ့ မှန်/မှား အရေအတွက်ကို ကြည့်နိုင်ပါတယ်။</p>
+    </section>
+    <section aria-label="Wrong answer history">
+      <div class="history-summary">
+        <div class="history-record-count"><span>間違えた記録</span><strong id="record-count">0 件</strong></div>
+        <div class="answer-totals" aria-live="polite">
+          <span class="answer-total">正解 <strong id="correct-total">0</strong> 回</span>
+          <span class="answer-total incorrect">間違い <strong id="incorrect-total">0</strong> 回</span>
+        </div>
+      </div>
+      <details class="answer-stats-details">
+        <summary class="answer-stats-summary">
+          <span>回答した言葉ごとの回数</span>
+          <span class="answer-stats-summary-meta">
+            <span id="answer-stat-summary-count">0 件</span>
+            <span class="disclosure-icon" aria-hidden="true">＋</span>
+          </span>
+        </summary>
+        <div class="answer-stats-content">
+          <p class="empty-state" id="answer-stat-empty" hidden>まだ回答記録はありません。<br>ဖြေဆိုမှုမှတ်တမ်း မရှိသေးပါ။</p>
+          <ol class="answer-stat-list" id="answer-stat-list"></ol>
+        </div>
+      </details>
+      <div class="record-toolbar">
+        <h2 class="section-title">間違えた記録</h2>
+        <label class="record-sort" for="wrong-sort-select">
+          並び順
+          <select id="wrong-sort-select">
+            <option value="date-desc">記録日時（新しい順）</option>
+            <option value="number-asc">漢字 No.（昇順）</option>
+            <option value="number-desc">漢字 No.（降順）</option>
+          </select>
+        </label>
+      </div>
+      <p class="empty-state" id="empty-state" hidden>まだ間違い記録はありません。<br>အမှားမှတ်တမ်း မရှိသေးပါ။</p>
+      <p class="error-state" id="error-state" hidden></p>
+      <ol class="record-list" id="record-list"></ol>
+    </section>
+  </main>
+  <footer class="shell">ことばノート — 間違えた問題を少しずつ復習しましょう。</footer>
+  <script src="./kanji-data.js"></script>
+  <script>
+    const wrongAnswersStorageKey = "kanji-wrong-answers-v1";
+    const answerStatsStorageKey = "kanji-answer-stats-v1";
+    const typeLabels = {
+      on: "音読み",
+      kun: "訓読み",
+      word: "ことばの読み方",
+      meaning: "ミャンマー語の意味"
+    };
+    const canonicalLessonKeys = [
+      "week1", "week1day2", "week1day3", "week1day4", "week1day5", "week1day6", "week1day7",
+      "week2day1", "week2day2", "week2day3", "week2day4", "week2day5", "week2day6", "week2day7",
+      "week3", "week3day2", "week3day3", "week3day4", "week3day5", "week3day6", "week3day7",
+      "week4"
+    ];
+    const kanjiNumbers = new WeakMap();
+    let nextKanjiNumber = 1;
+    canonicalLessonKeys.forEach((lessonKey) => {
+      window.kanjiLessons[lessonKey].kanji.forEach((item) => {
+        if (!kanjiNumbers.has(item)) kanjiNumbers.set(item, nextKanjiNumber++);
+      });
+    });
+    const questionCatalog = new Map();
+    canonicalLessonKeys.forEach((lessonKey) => {
+      window.kanjiLessons[lessonKey].kanji.forEach((item) => {
+        const addQuestion = (id, type, word, prompt) => {
+          if (!questionCatalog.has(id)) {
+            questionCatalog.set(id, {
+              id,
+              type,
+              kanji: item.character,
+              word,
+              prompt,
+              lessonKey,
+              kanjiNumber: kanjiNumbers.get(item)
+            });
+          }
+        };
+        if (item.on) addQuestion(`${item.character}:on`, "on", item.character, `${item.character} の音読みは何ですか？`);
+        if (item.kun) addQuestion(`${item.character}:kun`, "kun", item.character, `${item.character} の訓読みは何ですか？`);
+        item.words.forEach(([word]) => {
+          addQuestion(`${item.character}:word:${word}`, "word", word, `${word} の読み方は何ですか？`);
+          addQuestion(`${item.character}:meaning:${word}`, "meaning", word, `${word} のミャンマー語の意味は何ですか？`);
+        });
+      });
+    });
+    let wrongAnswerRecords = [];
+    let answerStatsError = "";
+
+    function isValidRecord(record) {
+      return record
+        && typeof record.timestamp === "string"
+        && !Number.isNaN(Date.parse(record.timestamp))
+        && typeof record.questionId === "string"
+        && typeof record.lessonKey === "string"
+        && typeof record.kanji === "string"
+        && typeof record.word === "string"
+        && typeof record.prompt === "string"
+        && Object.hasOwn(typeLabels, record.type)
+        && typeof record.selectedAnswer === "string"
+        && typeof record.correctAnswer === "string"
+        && (record.kanjiNumber === undefined
+          || (Number.isInteger(record.kanjiNumber) && record.kanjiNumber > 0));
+    }
+
+    function loadAnswerStats() {
+      const savedStats = localStorage.getItem(answerStatsStorageKey);
+      if (!savedStats) return Object.create(null);
+
+      let stats;
+      try {
+        stats = JSON.parse(savedStats);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        answerStatsError = "正解・間違い回数を読み込めません。保存データが壊れている可能性があります。";
+        return Object.create(null);
+      }
+
+      const valid = stats
+        && typeof stats === "object"
+        && !Array.isArray(stats)
+        && Object.values(stats).every((counts) =>
+          counts
+          && Number.isSafeInteger(counts.correct)
+          && counts.correct >= 0
+          && Number.isSafeInteger(counts.incorrect)
+          && counts.incorrect >= 0
+        );
+      if (!valid) {
+        answerStatsError = "正解・間違い回数の保存形式が正しくありません。";
+        return Object.create(null);
+      }
+      return stats;
+    }
+
+    function getLessonLabel(lessonKey) {
+      const lesson = window.kanjiLessons[lessonKey];
+      if (lesson) return lesson.label;
+      const allDays = /^week(\d+)all$/.exec(lessonKey);
+      return allDays ? `WEEK ${allDays[1]} · ALL DAYS` : lessonKey;
+    }
+
+    function questionMatchesKanji(item, questionId) {
+      if (questionId === `${item.character}:on` || questionId === `${item.character}:kun`) return true;
+      return item.words.some(([word]) =>
+        questionId === `${item.character}:word:${word}`
+        || questionId === `${item.character}:meaning:${word}`
+      );
+    }
+
+    function getRecordLocation(record) {
+      const selectedLessonKey = record.lessonKey;
+      const allDays = /^week(\d+)all$/.exec(selectedLessonKey);
+      const lessonKeys = canonicalLessonKeys.filter((lessonKey) => {
+        if (canonicalLessonKeys.includes(selectedLessonKey)) return lessonKey === selectedLessonKey;
+        if (selectedLessonKey === "allweeks") return true;
+        if (allDays) {
+          const weekPrefix = `week${allDays[1]}`;
+          return lessonKey === weekPrefix || lessonKey.startsWith(`${weekPrefix}day`);
+        }
+        return true;
+      });
+
+      for (const lessonKey of lessonKeys) {
+        const item = window.kanjiLessons[lessonKey].kanji.find((kanjiItem) =>
+          kanjiItem.character === record.kanji && questionMatchesKanji(kanjiItem, record.questionId)
+        );
+        if (item) {
+          return {
+            lessonKey,
+            number: record.kanjiNumber ?? kanjiNumbers.get(item)
+          };
+        }
+      }
+      return null;
+    }
+
+    function getQuestionMetadata(questionId, recordByQuestion) {
+      const base = questionCatalog.get(questionId);
+      const record = recordByQuestion.get(questionId);
+      if (!record) return base;
+
+      const location = getRecordLocation(record);
+      return {
+        ...(base || {}),
+        id: questionId,
+        type: record.type,
+        kanji: record.kanji,
+        word: record.word,
+        prompt: record.prompt,
+        lessonKey: location?.lessonKey || record.lessonKey,
+        kanjiNumber: location?.number ?? base?.kanjiNumber ?? record.kanjiNumber
+      };
+    }
+
+    function createRecordCard(record, recordIndex, answerCounts, location) {
+      const item = document.createElement("li");
+      item.className = "record-card";
+
+      const meta = document.createElement("div");
+      meta.className = "record-meta";
+      const date = document.createElement("time");
+      date.dateTime = record.timestamp;
+      date.textContent = new Date(record.timestamp).toLocaleString();
+      const lesson = document.createElement("span");
+      lesson.className = "record-lesson";
+      lesson.textContent = getLessonLabel(location?.lessonKey || record.lessonKey);
+      const number = document.createElement("span");
+      number.className = "record-number";
+      number.textContent = `漢字 No. ${location?.number ?? "?"}`;
+      const type = document.createElement("span");
+      type.textContent = typeLabels[record.type];
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "record-delete";
+      deleteButton.type = "button";
+      deleteButton.textContent = "削除";
+      deleteButton.setAttribute("aria-label", `${record.kanji} ${record.word} の間違えた記録を削除`);
+      deleteButton.addEventListener("click", () => deleteRecord(recordIndex));
+      meta.append(date, lesson, number, type, deleteButton);
+
+      const title = document.createElement("h2");
+      title.className = "record-title";
+      title.textContent = record.word === record.kanji
+        ? record.kanji
+        : `${record.kanji} · ${record.word}`;
+      const prompt = document.createElement("p");
+      prompt.className = "record-prompt";
+      prompt.textContent = record.prompt;
+      const stats = document.createElement("div");
+      stats.className = "record-stats";
+      const correctCount = createCountLabel("正解", answerCounts.correct);
+      const incorrectCount = createCountLabel("間違い", answerCounts.incorrect, "incorrect");
+      stats.append(correctCount, incorrectCount);
+
+      const answers = document.createElement("div");
+      answers.className = "record-answers";
+      [[ "wrong", "あなたの答え · သင်ဖြေခဲ့တာ", record.selectedAnswer ],
+        [ "", "正解 · အဖြေမှန်", record.correctAnswer ]].forEach(([className, labelText, valueText]) => {
+        const box = document.createElement("div");
+        box.className = `answer-box ${className}`.trim();
+        const label = document.createElement("span");
+        label.className = "answer-label";
+        label.textContent = labelText;
+        const value = document.createElement("div");
+        value.className = "answer-value";
+        value.textContent = valueText;
+        box.append(label, value);
+        answers.append(box);
+      });
+
+      item.append(meta, title, prompt, stats, answers);
+      return item;
+    }
+
+    function createAnswerStatCard(question, answerCounts) {
+      const item = document.createElement("li");
+      item.className = "answer-stat-card";
+
+      const heading = document.createElement("div");
+      heading.className = "answer-stat-heading";
+      const title = document.createElement("h3");
+      title.className = "answer-stat-title";
+      title.textContent = question.word === question.kanji
+        ? question.kanji
+        : `${question.kanji} · ${question.word}`;
+      const meta = document.createElement("span");
+      meta.className = "answer-stat-meta";
+      meta.textContent = `${getLessonLabel(question.lessonKey)} · 漢字 No. ${question.kanjiNumber ?? "?"} · ${typeLabels[question.type]}`;
+      heading.append(title, meta);
+
+      const prompt = document.createElement("p");
+      prompt.className = "answer-stat-prompt";
+      prompt.textContent = question.prompt;
+      const counts = document.createElement("div");
+      counts.className = "answer-stat-counts";
+      counts.append(
+        createCountLabel("回答", answerCounts.correct + answerCounts.incorrect),
+        createCountLabel("正解", answerCounts.correct, "correct"),
+        createCountLabel("間違い", answerCounts.incorrect, "incorrect")
+      );
+      item.append(heading, prompt, counts);
+      return item;
+    }
+
+    function createCountLabel(labelText, count, className = "") {
+      const label = document.createElement("span");
+      label.className = className;
+      const value = document.createElement("strong");
+      value.textContent = `${count} 回`;
+      label.append(document.createTextNode(`${labelText} `), value);
+      return label;
+    }
+
+    function renderHistory() {
+      const rawRecords = localStorage.getItem(wrongAnswersStorageKey);
+      wrongAnswerRecords = [];
+      answerStatsError = "";
+      $("error-state").hidden = true;
+      if (rawRecords) {
+        let parsed;
+        try {
+          parsed = JSON.parse(rawRecords);
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          $("error-state").textContent = "記録を読み込めません。保存データが壊れている可能性があります。";
+          $("error-state").hidden = false;
+          return;
+        }
+        if (!Array.isArray(parsed) || !parsed.every(isValidRecord)) {
+          $("error-state").textContent = "記録の形式が正しくないため、表示できません。";
+          $("error-state").hidden = false;
+          return;
+        }
+        wrongAnswerRecords = parsed;
+      }
+
+      const answerStats = loadAnswerStats();
+      const wrongCountsByQuestion = new Map();
+      wrongAnswerRecords.forEach((record) => {
+        wrongCountsByQuestion.set(
+          record.questionId,
+          (wrongCountsByQuestion.get(record.questionId) || 0) + 1
+        );
+      });
+      const questionIds = new Set([...Object.keys(answerStats), ...wrongCountsByQuestion.keys()]);
+      const recordByQuestion = new Map();
+      wrongAnswerRecords.forEach((record) => {
+        if (!recordByQuestion.has(record.questionId)) recordByQuestion.set(record.questionId, record);
+      });
+      let totalCorrect = 0;
+      let totalIncorrect = 0;
+      questionIds.forEach((questionId) => {
+        const counts = getAnswerCounts(questionId, answerStats, wrongCountsByQuestion);
+        totalCorrect += counts.correct;
+        totalIncorrect += counts.incorrect;
+      });
+      $("record-count").textContent = `${wrongAnswerRecords.length} 件`;
+      $("correct-total").textContent = totalCorrect;
+      $("incorrect-total").textContent = totalIncorrect;
+      const answerRows = [...questionIds]
+        .map((questionId) => ({
+          question: getQuestionMetadata(questionId, recordByQuestion),
+          counts: getAnswerCounts(questionId, answerStats, wrongCountsByQuestion)
+        }))
+        .filter(({ question, counts }) => question && counts.correct + counts.incorrect > 0)
+        .sort((left, right) =>
+          (left.question.kanjiNumber ?? Number.MAX_SAFE_INTEGER)
+          - (right.question.kanjiNumber ?? Number.MAX_SAFE_INTEGER)
+        );
+      $("answer-stat-empty").hidden = answerRows.length > 0;
+      $("answer-stat-summary-count").textContent = `${answerRows.length} 件`;
+      $("answer-stat-list").replaceChildren(...answerRows.map(({ question, counts }) =>
+        createAnswerStatCard(question, counts)
+      ));
+      $("empty-state").hidden = wrongAnswerRecords.length > 0;
+      const sortMode = $("wrong-sort-select").value;
+      const cards = wrongAnswerRecords
+        .map((record, index) => {
+          const location = getRecordLocation(record);
+          return {
+            record,
+            index,
+            location,
+            kanjiNumber: location?.number ?? record.kanjiNumber ?? null
+          };
+        })
+        .sort((left, right) => {
+          const dateOrder = Date.parse(right.record.timestamp) - Date.parse(left.record.timestamp)
+            || right.index - left.index;
+          if (sortMode === "number-asc" || sortMode === "number-desc") {
+            if (left.kanjiNumber === null) return right.kanjiNumber === null ? dateOrder : 1;
+            if (right.kanjiNumber === null) return -1;
+            const numberOrder = left.kanjiNumber - right.kanjiNumber;
+            if (numberOrder) return sortMode === "number-asc" ? numberOrder : -numberOrder;
+          }
+          return dateOrder;
+        })
+        .map(({ record, index, location }) =>
+          createRecordCard(
+            record,
+            index,
+            getAnswerCounts(record.questionId, answerStats, wrongCountsByQuestion),
+            location
+          )
+        );
+      $("record-list").replaceChildren(...cards);
+      if (answerStatsError) {
+        $("error-state").textContent = answerStatsError;
+        $("error-state").hidden = false;
+      }
+    }
+
+    function getAnswerCounts(questionId, answerStats, wrongCountsByQuestion) {
+      const counts = Object.hasOwn(answerStats, questionId)
+        ? answerStats[questionId]
+        : { correct: 0, incorrect: 0 };
+      return {
+        correct: counts.correct,
+        incorrect: Math.max(counts.incorrect, wrongCountsByQuestion.get(questionId) || 0)
+      };
+    }
+
+    function deleteRecord(recordIndex) {
+      const updatedRecords = wrongAnswerRecords.filter((_, index) => index !== recordIndex);
+      if (updatedRecords.length === wrongAnswerRecords.length) return;
+
+      try {
+        localStorage.setItem(wrongAnswersStorageKey, JSON.stringify(updatedRecords));
+      } catch (error) {
+        console.error("Could not save deleted wrong-answer history.", error);
+        $("error-state").textContent = "記録を削除できませんでした。ブラウザーの保存領域を確認してください。";
+        $("error-state").hidden = false;
+        return;
+      }
+      renderHistory();
+    }
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    $("wrong-sort-select").addEventListener("change", renderHistory);
+    renderHistory();
+  </script>
+</body>
+</html>

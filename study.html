@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>全画面漢字学習 | Week 1 · Day 1</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20231f;
+      --muted: #767b72;
+      --paper: #f6f5f1;
+      --card: #fffefa;
+      --line: #e8e7df;
+      --green: #245c49;
+      --green-soft: #e8f0eb;
+      font-family: Inter, "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--ink); background: var(--paper); }
+    button, select { font: inherit; }
+    .app { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; min-height: 100dvh; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      min-height: 68px; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--card);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 14px; font-weight: 800; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 11px; color: white; background: var(--green); font-size: 20px;
+    }
+    .top-controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    select, .top-link, .control-button {
+      min-height: 38px; padding: 8px 11px; border: 1px solid var(--line);
+      border-radius: 10px; color: var(--ink); background: white; font-size: 12px; font-weight: 700;
+    }
+    .top-link { display: inline-flex; align-items: center; color: var(--green); text-decoration: none; }
+    .top-link:hover { background: var(--green-soft); }
+    .control-button { cursor: pointer; color: white; border-color: var(--green); background: var(--green); }
+    .control-button:hover { background: #194b3a; }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 2px; }
+    main { display: grid; min-height: 0; padding: 16px 20px; }
+    .study-layout {
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      grid-template-areas: "kanji words"; gap: 16px;
+      min-height: calc(100vh - 124px); min-height: calc(100dvh - 124px);
+    }
+    .center-stage, .word-panel {
+      min-width: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--card);
+      box-shadow: 0 12px 35px rgba(35, 42, 34, .045);
+    }
+    .center-stage {
+      grid-area: kanji;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+      position: relative; min-height: inherit; padding: 18px clamp(14px, 3vw, 40px);
+      text-align: center; background: radial-gradient(ellipse at center, #fff 0%, #fffefa 70%);
+    }
+    .word-panel {
+      grid-area: words; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: inherit; padding: clamp(18px, 3vw, 38px);
+    }
+    .lesson-label { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+    .counter { position: absolute; top: 20px; right: 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .character { margin: 4px 0 10px; color: var(--green); font-size: clamp(130px, 24vh, 270px); font-weight: 650; line-height: .95; letter-spacing: -.08em; }
+    .readings { width: min(100%, 600px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .reading { padding: 12px 10px; border: 1px solid var(--line); border-radius: 12px; background: #f8f8f4; }
+    .reading-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    .reading-value { font-size: 21px; font-weight: 800; overflow-wrap: anywhere; }
+    .word-stage { display: grid; place-items: center; width: 100%; min-height: 130px; padding: 5px 12px; text-align: center; }
+    .word-prompt { color: var(--muted); font-size: 20px; }
+    .word-content { width: 100%; }
+    .word-content[hidden] { display: none; }
+    .word-heading { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 6px 16px; }
+    .word { font-size: clamp(44px, 7vh, 68px); font-weight: 800; line-height: 1.2; }
+    .word-reading { color: var(--green); font-size: 28px; font-weight: 750; }
+    .word-meaning { margin: 6px 0 0; color: #4e554e; font-size: 26px; line-height: 1.45; }
+    .word-counter { margin-top: 6px; color: var(--muted); font-size: 15px; }
+    .example { margin: 11px auto 0; padding-top: 9px; border-top: 1px solid var(--line); }
+    .example-label { color: var(--muted); font-size: 14px; font-weight: 800; }
+    .example p { margin: 4px 0 0; font-size: 21px; line-height: 1.45; overflow-wrap: anywhere; }
+    .example .example-translation { color: #35433a; font-weight: 650; }
+    .example .hiragana { color: var(--muted); font-size: 18px; }
+    .example-extra { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .example-extra p { margin: 4px 0 0; }
+    .navigation { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .navigation button {
+      min-width: 116px; padding: 11px 14px; border: 1px solid var(--line);
+      border-radius: 11px; color: var(--ink); background: white; font-weight: 750; cursor: pointer;
+    }
+    .navigation button:hover { border-color: #9ab5a8; background: var(--green-soft); }
+    .word-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+    .next-word-button {
+      min-width: 160px; padding: 11px 14px; border: 1px solid var(--green);
+      border-radius: 11px; color: white; background: var(--green); font-size: 22px; font-weight: 750; cursor: pointer;
+    }
+    .next-word-button:hover { background: #194b3a; }
+    .read-aloud-button {
+      min-width: 160px; padding: 11px 14px; border: 1px solid var(--green);
+      border-radius: 11px; color: var(--green); background: white; font-size: 22px; font-weight: 750; cursor: pointer;
+    }
+    .read-aloud-button:hover { background: var(--green-soft); }
+    .progress { width: min(100%, 400px); height: 5px; margin-top: 8px; overflow: hidden; border-radius: 5px; background: #eeeee8; }
+    .progress-bar { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .2s ease; }
+    .status { min-height: 16px; margin-top: 7px; color: var(--muted); font-size: 15px; }
+    footer { display: flex; justify-content: center; padding: 7px 12px 12px; color: #92968d; font-size: 11px; text-align: center; }
+    @media (max-width: 760px) {
+      .topbar { flex-wrap: wrap; padding: 10px 14px; }
+      .top-controls { flex-wrap: wrap; }
+      main { padding: 12px; }
+      .study-layout { gap: 10px; min-height: calc(100vh - 124px); min-height: calc(100dvh - 124px); }
+      .center-stage, .word-panel { padding: 14px 12px; }
+      .character { font-size: clamp(130px, 22vh, 210px); }
+    }
+    @media (max-width: 600px) {
+      .topbar { align-items: flex-start; }
+      .top-controls { width: 100%; justify-content: flex-start; gap: 7px; }
+      .top-controls select { flex: 1; min-width: 0; }
+      .top-link, .control-button { padding: 8px; font-size: 11px; }
+      main { padding: 10px; }
+      .study-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kanji" "words"; min-height: 0; }
+      .center-stage { min-height: 440px; padding: 12px 10px; }
+      .word-panel { min-height: 340px; padding: 20px 14px; }
+      .character { font-size: clamp(120px, 23vh, 190px); }
+      .word-stage { min-height: 155px; }
+      .word-prompt { font-size: 18px; }
+      .word { font-size: clamp(38px, 9vw, 50px); }
+      .word-reading { font-size: 23px; }
+      .word-meaning { font-size: 20px; }
+      .word-counter { font-size: 14px; }
+      .example-label { font-size: 12px; }
+      .example p { font-size: 19px; }
+      .example .hiragana { font-size: 16px; }
+      .navigation { gap: 8px; }
+      .navigation button { min-width: 96px; padding: 10px 8px; font-size: 12px; }
+      .word-actions { gap: 8px; }
+      .next-word-button, .read-aloud-button { min-width: 140px; padding: 10px 12px; font-size: 16px; }
+      .status { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">漢</span><span>全画面漢字学習</span></div>
+      <div class="top-controls">
+        <select id="lesson-select" aria-label="レッスン">
+          <option value="week1">WEEK 1 · DAY 1</option>
+          <option value="week1day2">WEEK 1 · DAY 2</option>
+          <option value="week1day3">WEEK 1 · DAY 3</option>
+          <option value="week1day4">WEEK 1 · DAY 4</option>
+          <option value="week1day5">WEEK 1 · DAY 5</option>
+          <option value="week1day6">WEEK 1 · DAY 6</option>
+          <option value="week1day7">WEEK 1 · DAY 7</option>
+          <option value="week2day1">WEEK 2 · DAY 1</option>
+          <option value="week2day2">WEEK 2 · DAY 2</option>
+          <option value="week2day3">WEEK 2 · DAY 3</option>
+          <option value="week2day4">WEEK 2 · DAY 4</option>
+          <option value="week2day5">WEEK 2 · DAY 5</option>
+          <option value="week2day6">WEEK 2 · DAY 6</option>
+          <option value="week2day7">WEEK 2 · DAY 7</option>
+          <option value="week3">WEEK 3 · DAY 1</option>
+          <option value="week3day2">WEEK 3 · DAY 2</option>
+          <option value="week3day3">WEEK 3 · DAY 3</option>
+          <option value="week3day4">WEEK 3 · DAY 4</option>
+          <option value="week3day5">WEEK 3 · DAY 5</option>
+          <option value="week3day6">WEEK 3 · DAY 6</option>
+          <option value="week3day7">WEEK 3 · DAY 7</option>
+          <option value="week4">WEEK 4 · DAY 1</option>
+        </select>
+        <a class="top-link" href="./list.html">一覧</a>
+        <a class="top-link" href="./stroke-order.html">書き順</a>
+        <a class="top-link" href="./index.html">クイズ</a>
+        <button class="control-button" id="fullscreen-button" type="button">全画面</button>
+      </div>
+    </header>
+    <main>
+      <div class="study-layout">
+        <section class="center-stage" aria-label="Kanji">
+          <div class="lesson-label" id="lesson-label"></div>
+          <div class="counter" id="counter"></div>
+          <h1 class="character" id="character"></h1>
+          <div class="readings">
+            <div class="reading">
+              <span class="reading-label">音読み · Onyomi</span>
+              <span class="reading-value" id="onyomi"></span>
+            </div>
+            <div class="reading">
+              <span class="reading-label">訓読み · Kunyomi</span>
+              <span class="reading-value" id="kunyomi"></span>
+            </div>
+          </div>
+          <div class="navigation">
+            <button id="previous-button" type="button">← 前の漢字</button>
+            <button id="next-button" type="button">次の漢字 →</button>
+          </div>
+          <div class="progress" aria-label="Lesson progress"><div class="progress-bar" id="progress-bar"></div></div>
+        </section>
+        <section class="word-panel" aria-label="熟語・ことば">
+          <div class="word-stage">
+            <p class="word-prompt" id="word-prompt">↓キーで熟語を順番に表示</p>
+            <div class="word-content" id="word-content" hidden>
+              <div class="word-heading">
+                <span class="word" id="word"></span>
+                <span class="word-reading" id="word-reading"></span>
+              </div>
+              <p class="word-meaning" id="word-meaning"></p>
+              <div class="example">
+                <div class="example-label">例文 · Example sentence</div>
+                <p id="example-sentence"></p>
+                <p class="example-translation" id="example-translation"></p>
+                <p class="hiragana" id="example-hiragana"></p>
+                <div id="example-extra"></div>
+              </div>
+              <div class="word-counter" id="word-counter"></div>
+            </div>
+          </div>
+          <div class="word-actions">
+            <button class="next-word-button" id="next-word-button" type="button">↓ 次の熟語</button>
+            <button class="read-aloud-button" id="read-aloud-button" type="button" aria-pressed="false">音声読み上げ</button>
+          </div>
+          <div class="status" id="status" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+    <footer>↑↓ キーで熟語を切り替え · ← → キーでKanjiを切り替え</footer>
+  </div>
+  <script src="./kanji-data.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const progressStorageKey = "kanji-study-progress-v1";
+    let activeLessonKey = "week1";
+    let activeIndex = 0;
+    let activeWordIndex = -1;
+    let activeUtterance = null;
+    let speechQueue = [];
+
+    function restoreProgress() {
+      const savedProgress = localStorage.getItem(progressStorageKey);
+      if (!savedProgress) return;
+
+      let progress;
+      try {
+        progress = JSON.parse(savedProgress);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.warn("Saved study progress was invalid and has been cleared.", error);
+        localStorage.removeItem(progressStorageKey);
+        return;
+      }
+
+      if (!progress || typeof progress.lessonKey !== "string" ||
+          !Object.prototype.hasOwnProperty.call(window.kanjiLessons, progress.lessonKey)) return;
+      const lesson = window.kanjiLessons[progress.lessonKey];
+      if (!lesson || !Number.isInteger(progress.kanjiIndex) ||
+          progress.kanjiIndex < 0 || progress.kanjiIndex >= lesson.kanji.length) return;
+      if (!Number.isInteger(progress.wordIndex) || progress.wordIndex < -1 ||
+          progress.wordIndex >= lesson.kanji[progress.kanjiIndex].words.length) return;
+
+      activeLessonKey = progress.lessonKey;
+      activeIndex = progress.kanjiIndex;
+      activeWordIndex = progress.wordIndex;
+      $("lesson-select").value = activeLessonKey;
+    }
+
+    function cancelReadAloud() {
+      const wasSpeaking = Boolean(activeUtterance || speechQueue.length);
+      activeUtterance = null;
+      speechQueue = [];
+      if (wasSpeaking && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      $("read-aloud-button").textContent = "音声読み上げ";
+      $("read-aloud-button").setAttribute("aria-pressed", "false");
+    }
+
+    function speakNext() {
+      const utterance = speechQueue.shift();
+      if (!utterance) {
+        cancelReadAloud();
+        return;
+      }
+      activeUtterance = utterance;
+      utterance.onend = () => {
+        if (activeUtterance !== utterance) return;
+        activeUtterance = null;
+        speakNext();
+      };
+      utterance.onerror = (event) => {
+        if (activeUtterance !== utterance) return;
+        cancelReadAloud();
+        $("status").textContent = `音声読み上げに失敗しました: ${event.error}`;
+        console.error("Could not read the current text", event.error);
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function readCurrentText() {
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        $("status").textContent = "このブラウザーは音声読み上げに対応していません。";
+        return;
+      }
+      if (activeUtterance) {
+        cancelReadAloud();
+        return;
+      }
+
+      const lesson = window.kanjiLessons[activeLessonKey];
+      const item = lesson.kanji[activeIndex];
+      const voices = window.speechSynthesis.getVoices();
+      const japaneseVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith("ja")) || null;
+      const japaneseText = activeWordIndex >= 0
+        ? `${item.words[activeWordIndex][1]}。${item.words[activeWordIndex][4]}`
+        : [item.character, item.on, item.kun].filter(Boolean).join("。");
+      const japaneseUtterance = new SpeechSynthesisUtterance(japaneseText);
+      japaneseUtterance.lang = "ja-JP";
+      japaneseUtterance.voice = japaneseVoice;
+      speechQueue = [japaneseUtterance];
+
+      if (activeWordIndex >= 0) {
+        const [word, reading, english, myanmarMeaning, sentence, hiragana, sentenceMyanmar, extraExamples = []] = item.words[activeWordIndex];
+        extraExamples.forEach(([extraSentence, extraHiragana, extraMyanmar]) => {
+          const extraUtterance = new SpeechSynthesisUtterance(extraSentence);
+          extraUtterance.lang = "ja-JP";
+          extraUtterance.voice = japaneseVoice;
+          speechQueue.push(extraUtterance);
+        });
+        const myanmarVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith("my"));
+        if (myanmarVoice) {
+          const myanmarUtterance = new SpeechSynthesisUtterance(item.words[activeWordIndex][6]);
+          myanmarUtterance.lang = myanmarVoice.lang;
+          myanmarUtterance.voice = myanmarVoice;
+          speechQueue.push(myanmarUtterance);
+          extraExamples.forEach(([extraSentence, extraHiragana, extraMyanmar]) => {
+            const extraMyanmarUtterance = new SpeechSynthesisUtterance(extraMyanmar);
+            extraMyanmarUtterance.lang = myanmarVoice.lang;
+            extraMyanmarUtterance.voice = myanmarVoice;
+            speechQueue.push(extraMyanmarUtterance);
+          });
+          $("status").textContent = "";
+        } else {
+          $("status").textContent = "ဒီစနစ်မှာ မြန်မာအသံဖတ်စနစ် မရှိသေးလို့ ဂျပန်စာကိုသာ ဖတ်ပေးနိုင်ပါတယ်။";
+        }
+      } else {
+        $("status").textContent = "";
+      }
+      $("read-aloud-button").textContent = "■ 読み上げ停止";
+      $("read-aloud-button").setAttribute("aria-pressed", "true");
+      speakNext();
+    }
+
+    function renderKanji(statusMessage = "") {
+      cancelReadAloud();
+      const lesson = window.kanjiLessons[activeLessonKey];
+      const item = lesson.kanji[activeIndex];
+      $("lesson-label").textContent = lesson.label;
+      $("counter").textContent = `${activeIndex + 1} / ${lesson.kanji.length}`;
+      $("character").textContent = item.character;
+      $("onyomi").textContent = item.on || "—";
+      $("kunyomi").textContent = item.kun || "—";
+      $("progress-bar").style.width = `${((activeIndex + 1) / lesson.kanji.length) * 100}%`;
+      $("status").textContent = statusMessage;
+      $("word-content").hidden = activeWordIndex < 0;
+      $("word-prompt").hidden = activeWordIndex >= 0;
+      if (activeWordIndex >= 0) {
+        const [word, reading, english, myanmarMeaning, sentence, hiragana, sentenceMyanmar, extraExamples = []] = item.words[activeWordIndex];
+        $("word").textContent = word;
+        $("word-reading").textContent = reading;
+        $("word-meaning").textContent = myanmarMeaning;
+        $("example-sentence").textContent = sentence;
+        $("example-translation").textContent = `မြန်မာလို：${sentenceMyanmar}`;
+        $("example-hiragana").textContent = `ひらがな：${hiragana}`;
+        $("example-extra").replaceChildren();
+        extraExamples.forEach(([extraSentence, extraHiragana, extraMyanmar], index) => {
+          const block = document.createElement("div");
+          block.className = "example-extra";
+          const sentenceElement = document.createElement("p");
+          sentenceElement.textContent = `${index + 2}. ${extraSentence}`;
+          const myanmarElement = document.createElement("p");
+          myanmarElement.className = "example-translation";
+          myanmarElement.textContent = `မြန်မာလို：${extraMyanmar}`;
+          const hiraganaElement = document.createElement("p");
+          hiraganaElement.className = "hiragana";
+          hiraganaElement.textContent = `ひらがな：${extraHiragana}`;
+          block.append(sentenceElement, myanmarElement, hiraganaElement);
+          $("example-extra").append(block);
+        });
+        $("word-counter").textContent = `熟語 ${activeWordIndex + 1} / ${item.words.length}`;
+      } else {
+        $("word-counter").textContent = `熟語 ${item.words.length} 語 · ↓キーで表示`;
+      }
+      document.title = `全画面漢字学習 | ${lesson.title} · ${item.character}`;
+      localStorage.setItem(progressStorageKey, JSON.stringify({
+        lessonKey: activeLessonKey,
+        kanjiIndex: activeIndex,
+        wordIndex: activeWordIndex
+      }));
+    }
+
+    function moveKanji(delta) {
+      const lesson = window.kanjiLessons[activeLessonKey];
+      activeIndex = (activeIndex + delta + lesson.kanji.length) % lesson.kanji.length;
+      activeWordIndex = -1;
+      renderKanji();
+    }
+
+    function showNextWord() {
+      const lesson = window.kanjiLessons[activeLessonKey];
+      let item = lesson.kanji[activeIndex];
+      if (activeWordIndex < item.words.length - 1) {
+        activeWordIndex++;
+      } else {
+        activeIndex = (activeIndex + 1) % lesson.kanji.length;
+        activeWordIndex = 0;
+        item = lesson.kanji[activeIndex];
+        renderKanji("次の漢字へ進みました。");
+        return;
+      }
+      renderKanji();
+    }
+
+    function showPreviousWord() {
+      const lesson = window.kanjiLessons[activeLessonKey];
+
+      if (activeWordIndex > 0) {
+        activeWordIndex--;
+        renderKanji();
+        return;
+      }
+
+      if (activeWordIndex === 0) {
+        activeIndex = (activeIndex - 1 + lesson.kanji.length) % lesson.kanji.length;
+        activeWordIndex = lesson.kanji[activeIndex].words.length - 1;
+        renderKanji("前の漢字へ戻りました。");
+        return;
+      }
+
+      activeWordIndex = lesson.kanji[activeIndex].words.length - 1;
+      renderKanji();
+    }
+
+    $("lesson-select").addEventListener("change", (event) => {
+      activeLessonKey = event.target.value;
+      activeIndex = 0;
+      activeWordIndex = -1;
+      renderKanji();
+    });
+    $("previous-button").addEventListener("click", () => moveKanji(-1));
+    $("next-button").addEventListener("click", () => moveKanji(1));
+    $("next-word-button").addEventListener("click", showNextWord);
+    $("read-aloud-button").addEventListener("click", readCurrentText);
+    document.addEventListener("keydown", (event) => {
+      if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement) return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        moveKanji(-1);
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        moveKanji(1);
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        showNextWord();
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        showPreviousWord();
+      }
+    });
+    $("fullscreen-button").addEventListener("click", () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch((error) => {
+          $("status").textContent = `全画面を終了できませんでした: ${error.message}`;
+          console.error("Could not exit fullscreen", error);
+        });
+        return;
+      }
+      if (!document.documentElement.requestFullscreen) {
+        $("status").textContent = "このブラウザーは全画面表示に対応していません。";
+        return;
+      }
+      document.documentElement.requestFullscreen().catch((error) => {
+        $("status").textContent = `全画面表示を開始できませんでした: ${error.message}`;
+        console.error("Could not enter fullscreen", error);
+      });
+    });
+    document.addEventListener("fullscreenchange", () => {
+      $("fullscreen-button").textContent = document.fullscreenElement ? "全画面解除" : "全画面";
+    });
+    restoreProgress();
+    renderKanji();
+  </script>
+</body>
+</html>

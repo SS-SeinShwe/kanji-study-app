@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>漢字の書き順</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20231f;
+      --muted: #767b72;
+      --paper: #f6f5f1;
+      --card: #fffefa;
+      --line: #e8e7df;
+      --green: #245c49;
+      --green-soft: #e8f0eb;
+      font-family: Inter, "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-width: 320px; color: var(--ink);
+      background: radial-gradient(ellipse at 85% 4%, rgba(228, 142, 88, .11), transparent 28rem), var(--paper);
+    }
+    .shell { width: min(100% - 40px, 1050px); margin: 0 auto; }
+    header {
+      min-height: 76px; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; border-bottom: 1px solid rgba(32, 35, 31, .09);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; white-space: nowrap; font-size: 15px; font-weight: 750; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 11px; color: white; background: var(--green); font-size: 20px;
+    }
+    .header-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .page-link { color: var(--green); font-size: 13px; font-weight: 750; text-decoration: none; }
+    .page-link:hover { text-decoration: underline; }
+    main { padding: 42px 0 56px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 10px 0 7px; font-size: clamp(29px, 5vw, 42px); line-height: 1.12; letter-spacing: -.055em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .toolbar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 25px 0 12px; padding: 14px 16px;
+      border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+    }
+    .field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 750; }
+    select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 10px; color: var(--ink); background: white; font: inherit; font-size: 13px;
+    }
+    select:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 2px; }
+    .study-card {
+      display: grid; grid-template-columns: minmax(250px, .75fr) minmax(0, 1.25fr);
+      gap: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 18px;
+      background: var(--card); box-shadow: 0 10px 28px rgba(35, 42, 34, .04);
+    }
+    .kanji-info { display: flex; flex-direction: column; justify-content: center; padding: 14px; }
+    .lesson-label { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+    .kanji-character { margin: 18px 0; color: var(--green); font-size: clamp(110px, 17vw, 190px); line-height: 1; text-align: center; }
+    .readings { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .reading { min-width: 0; padding: 11px; border-radius: 10px; background: #f5f6f1; }
+    .reading-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    .reading-value { font-size: 16px; font-weight: 750; overflow-wrap: anywhere; }
+    .stroke-progress { margin: 16px 0 10px; color: var(--muted); font-size: 15px; font-weight: 750; text-align: center; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .controls button {
+      min-height: 42px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      color: var(--ink); background: white; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer;
+    }
+    .controls button:hover:not(:disabled) { border-color: #9ab5a8; background: var(--green-soft); }
+    .controls button:disabled { cursor: not-allowed; opacity: .48; }
+    #play-button { color: white; border-color: var(--green); background: var(--green); }
+    #play-button:hover:not(:disabled) { background: #194b3a; }
+    .hint { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+    .diagram-container {
+      display: grid; place-items: center; min-height: 500px; padding: 10px;
+      border: 1px solid #efeee8; border-radius: 14px; background: white;
+    }
+    .diagram-container svg { display: block; width: min(100%, 500px); aspect-ratio: 1; }
+    .diagram-error { color: #a64d3e; font-size: 14px; text-align: center; }
+    footer { padding: 0 0 28px; color: #777b73; font-size: 12px; line-height: 1.7; text-align: center; }
+    footer a { color: var(--green); }
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 28px, 420px); }
+      header { align-items: flex-start; flex-direction: column; justify-content: center; padding: 12px 0; }
+      .header-nav { gap: 10px; }
+      .page-link { font-size: 12px; }
+      main { padding-top: 30px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .study-card { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+      .kanji-info { padding: 12px 8px; }
+      .kanji-character { margin: 10px 0 16px; font-size: clamp(110px, 32vw, 170px); }
+      .diagram-container { min-height: 340px; }
+    }
+    @media (max-width: 420px) {
+      .controls button { flex: 1 1 120px; }
+      .diagram-container { min-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="brand-mark">漢</span><span>ことばノート</span></div>
+    <nav class="header-nav" aria-label="Page navigation">
+      <a class="page-link" href="./index.html">クイズ</a>
+      <a class="page-link" href="./list.html">一覧</a>
+      <a class="page-link" href="./study.html">大画面学習</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section>
+      <div class="eyebrow">Kanji stroke order</div>
+      <h1>漢字の書き順</h1>
+      <p class="subtitle">再生ボタンを押すと、線が書き順どおりに描かれます。一画ずつ進めることもできます。<br>ပြန်ဖွင့်ခလုတ်နှိပ်ရင် မျဉ်းတွေကို ရေးစဉ်အတိုင်း တစ်ကြောင်းချင်း ဆွဲပြပါမယ်။</p>
+    </section>
+    <section class="toolbar" aria-label="Lesson and kanji selection">
+      <div class="field">
+        <label for="lesson-select">レッスン</label>
+        <select id="lesson-select">
+          <option value="week1">WEEK 1 · DAY 1</option>
+          <option value="week1day2">WEEK 1 · DAY 2</option>
+          <option value="week3">WEEK 3 · DAY 1</option>
+          <option value="week3day2">WEEK 3 · DAY 2</option>
+          <option value="week3day3">WEEK 3 · DAY 3</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="kanji-select">漢字</label>
+        <select id="kanji-select"></select>
+      </div>
+    </section>
+    <section class="study-card" aria-label="Animated stroke order">
+      <div class="kanji-info">
+        <div class="lesson-label" id="lesson-label"></div>
+        <h2 class="kanji-character" id="kanji-character"></h2>
+        <div class="readings">
+          <div class="reading">
+            <span class="reading-label">音読み · Onyomi</span>
+            <span class="reading-value" id="onyomi"></span>
+          </div>
+          <div class="reading">
+            <span class="reading-label">訓読み · Kunyomi</span>
+            <span class="reading-value" id="kunyomi"></span>
+          </div>
+        </div>
+        <p class="stroke-progress" id="stroke-progress" aria-live="polite"></p>
+        <div class="controls">
+          <button id="play-button" type="button">▶ 書き順を再生</button>
+          <button id="step-button" type="button">一画進む</button>
+          <button id="reset-button" type="button">最初から</button>
+        </div>
+        <p class="hint">線が順番に現れる様子を見て、書き方を練習できます。<br>လိုင်းတွေကို အစဉ်လိုက်ရေးပြတာကို ကြည့်ပြီး လေ့ကျင့်နိုင်ပါတယ်။</p>
+      </div>
+      <div class="diagram-container">
+        <svg id="stroke-diagram" viewBox="0 0 109 109" role="img" aria-label="書き順アニメーション"></svg>
+        <p class="diagram-error" id="diagram-error" aria-live="polite" hidden></p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">
+    書き順図の出典：<a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> ·
+    Creative Commons Attribution-ShareAlike 3.0
+  </footer>
+  <script src="./kanji-data.js"></script>
+  <script src="./stroke-order-data.js"></script>
+  <script>
+    const lessons = window.kanjiLessons;
+    const $ = (id) => document.getElementById(id);
+    const lessonSelect = document.getElementById("lesson-select");
+    const kanjiSelect = $("kanji-select");
+    const diagram = $("stroke-diagram");
+    const playButton = $("play-button");
+    const stepButton = $("step-button");
+    const resetButton = $("reset-button");
+    const strokeProgress = $("stroke-progress");
+    const diagramError = $("diagram-error");
+    const strokeDuration = 450;
+    let activeLesson;
+    let activeItem;
+    let strokePaths = [];
+    let strokeLengths = [];
+    let completedStrokes = 0;
+    let currentDrawingIndex = null;
+    let isPlaying = false;
+    let animationRunId = 0;
+
+    function updateControls() {
+      const strokeCount = strokePaths.length;
+      strokeProgress.textContent = strokeCount
+        ? `書き順 ${completedStrokes} / ${strokeCount} 画 · ${activeLesson.label}`
+        : "書き順図を読み込み中…";
+      playButton.disabled = !strokeCount;
+      stepButton.disabled = !strokeCount || isPlaying || completedStrokes >= strokeCount;
+      resetButton.disabled = !strokeCount;
+      playButton.textContent = isPlaying
+        ? "■ 停止"
+        : completedStrokes === strokeCount && strokeCount
+          ? "↻ 最初から再生"
+          : "▶ 書き順を再生";
+    }
+
+    function stopAnimation() {
+      animationRunId++;
+      isPlaying = false;
+      if (currentDrawingIndex !== null) {
+        const path = strokePaths[currentDrawingIndex];
+        path.style.transition = "none";
+        path.style.strokeDashoffset = `${strokeLengths[currentDrawingIndex]}`;
+        path.style.stroke = "#245c49";
+        currentDrawingIndex = null;
+      }
+      updateControls();
+    }
+
+    function resetStrokeOrder() {
+      stopAnimation();
+      completedStrokes = 0;
+      strokePaths.forEach((path, index) => {
+        path.style.transition = "none";
+        path.style.strokeDasharray = `${strokeLengths[index]}`;
+        path.style.strokeDashoffset = `${strokeLengths[index]}`;
+        path.style.stroke = "#245c49";
+      });
+      updateControls();
+    }
+
+    function animateStroke(index, runId) {
+      return new Promise((resolve) => {
+        const path = strokePaths[index];
+        currentDrawingIndex = index;
+        path.style.transition = "none";
+        path.style.strokeDashoffset = `${strokeLengths[index]}`;
+        path.style.stroke = "#c35b43";
+        strokeProgress.textContent = `書き順 ${index + 1} / ${strokePaths.length} 画を描画中 · ${activeLesson.label}`;
+        requestAnimationFrame(() => {
+          if (runId !== animationRunId) return;
+          path.style.transition = `stroke-dashoffset ${strokeDuration}ms linear`;
+          path.style.strokeDashoffset = "0";
+        });
+        window.setTimeout(() => {
+          if (runId !== animationRunId) {
+            resolve(false);
+            return;
+          }
+          path.style.transition = "none";
+          path.style.strokeDashoffset = "0";
+          path.style.stroke = "#20231f";
+          currentDrawingIndex = null;
+          completedStrokes = index + 1;
+          updateControls();
+          resolve(true);
+        }, strokeDuration);
+      });
+    }
+
+    async function playAllStrokes() {
+      if (isPlaying) {
+        stopAnimation();
+        return;
+      }
+      if (!strokePaths.length) return;
+      if (completedStrokes >= strokePaths.length) resetStrokeOrder();
+
+      const runId = ++animationRunId;
+      isPlaying = true;
+      updateControls();
+      while (completedStrokes < strokePaths.length && runId === animationRunId) {
+        const completed = await animateStroke(completedStrokes, runId);
+        if (!completed || runId !== animationRunId) return;
+      }
+      if (runId === animationRunId) {
+        isPlaying = false;
+        updateControls();
+      }
+    }
+
+    async function playNextStroke() {
+      if (isPlaying || completedStrokes >= strokePaths.length) return;
+      const runId = ++animationRunId;
+      isPlaying = true;
+      updateControls();
+      await animateStroke(completedStrokes, runId);
+      if (runId === animationRunId) {
+        isPlaying = false;
+        updateControls();
+      }
+    }
+
+    function initializeDiagram() {
+      const strokeData = window.kanjiStrokeData[activeItem.character];
+      if (!strokeData || !strokeData.length) {
+        diagramError.textContent = "この漢字の書き順データを読み込めませんでした。";
+        diagramError.hidden = false;
+        console.error(`No stroke paths found for ${activeItem.character}`);
+        updateControls();
+        return;
+      }
+
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      strokePaths = strokeData.map((pathData) => {
+        const path = document.createElementNS(svgNamespace, "path");
+        path.setAttribute("d", pathData);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "#245c49");
+        path.setAttribute("stroke-width", "3");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-linejoin", "round");
+        diagram.append(path);
+        return path;
+      });
+      strokeLengths = strokePaths.map((path) => path.getTotalLength());
+      completedStrokes = 0;
+      currentDrawingIndex = null;
+      diagramError.hidden = true;
+      resetStrokeOrder();
+    }
+
+    function loadCurrentDiagram() {
+      stopAnimation();
+      strokePaths = [];
+      strokeLengths = [];
+      completedStrokes = 0;
+      diagramError.hidden = true;
+      diagramError.textContent = "";
+      diagram.replaceChildren();
+      updateControls();
+      diagram.setAttribute("aria-label", `${activeItem.character} 書き順アニメーション`);
+      initializeDiagram();
+    }
+
+    function renderCurrentKanji() {
+      const kanjiIndex = Number(kanjiSelect.value);
+      activeItem = activeLesson.kanji[kanjiIndex];
+      $("kanji-character").textContent = activeItem.character;
+      $("onyomi").textContent = activeItem.on || "—";
+      $("kunyomi").textContent = activeItem.kun || "—";
+      $("lesson-label").textContent = `${activeLesson.label} · ${kanjiIndex + 1} / ${activeLesson.kanji.length}`;
+      document.title = `漢字の書き順 | ${activeItem.character}`;
+      loadCurrentDiagram();
+    }
+
+    function renderLesson() {
+      activeLesson = lessons[lessonSelect.value];
+      kanjiSelect.replaceChildren(...activeLesson.kanji.map((item, index) => {
+        const option = document.createElement("option");
+        option.value = `${index}`;
+        option.textContent = `No. ${index + 1} · ${item.character}`;
+        return option;
+      }));
+      renderCurrentKanji();
+    }
+
+    lessonSelect.addEventListener("change", renderLesson);
+    kanjiSelect.addEventListener("change", renderCurrentKanji);
+    playButton.addEventListener("click", playAllStrokes);
+    stepButton.addEventListener("click", playNextStroke);
+    resetButton.addEventListener("click", resetStrokeOrder);
+    renderLesson();
+  </script>
+</body>
+</html>

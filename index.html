@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>漢字の読み方 | Week 1 · Day 1</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20231f;
+      --muted: #767b72;
+      --paper: #f6f5f1;
+      --card: #fffefa;
+      --line: #e8e7df;
+      --green: #245c49;
+      --green-soft: #e8f0eb;
+      --orange: #e48e58;
+      --red: #a64d3e;
+      font-family: Inter, "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 85% 4%, rgba(228, 142, 88, .11), transparent 28rem),
+        var(--paper);
+      color: var(--ink);
+    }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(100% - 40px, 1050px); margin: 0 auto; }
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(32, 35, 31, .09);
+    }
+    .header-nav { display: flex; align-items: center; gap: 12px; }
+    .page-link { color: var(--green); font-size: 13px; font-weight: 750; text-decoration: none; }
+    .page-link:hover { text-decoration: underline; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 11px; color: white; background: var(--green); font-size: 20px;
+    }
+    .week-tag {
+      color: var(--green); background: var(--green-soft); padding: 8px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    main { padding: 49px 0 64px; }
+    .intro { margin-bottom: 28px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 10px 0 7px; font-size: clamp(29px, 5vw, 42px); line-height: 1.12; letter-spacing: -.055em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .workspace {
+      display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start;
+    }
+    .quiz-card, .side-card, .source-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: 0 12px 35px rgba(35, 42, 34, .045);
+    }
+    .quiz-card { min-height: 465px; padding: 25px 28px 27px; }
+    .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .question-count { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .progress-track { height: 5px; background: #eeeee8; border-radius: 5px; margin: 15px 0 31px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0; border-radius: inherit; background: var(--green); transition: width .3s ease; }
+    .question-label { color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .04em; }
+    .question-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .question-location { margin-top: 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .favorite-button {
+      flex: none; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px;
+      color: var(--muted); background: white; font-size: 12px; font-weight: 700;
+    }
+    .favorite-button[aria-pressed="true"] {
+      border-color: #e8c987; color: #80621e; background: #fff8e6;
+    }
+    .question {
+      margin: 12px 0 6px; font-size: clamp(25px, 4vw, 34px); font-weight: 750;
+      line-height: 1.35; letter-spacing: -.04em;
+    }
+    .question-hint { min-height: 22px; color: var(--muted); font-size: 13px; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 23px; }
+    .typing-answer-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      margin-top: 23px;
+    }
+    .typing-answer {
+      min-width: 0;
+      min-height: 54px;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 650;
+    }
+    .typing-answer.correct { border-color: #78a58f; background: #edf5ef; color: var(--green); }
+    .typing-answer.incorrect { border-color: #d7a094; background: #fbefec; color: var(--red); }
+    .typing-submit { min-height: 54px; }
+    .answer {
+      min-height: 54px; text-align: left; padding: 12px 15px; border: 1px solid var(--line);
+      border-radius: 12px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 650;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .answer:hover:not(:disabled) { border-color: #9ab5a8; background: #f7faf7; transform: translateY(-1px); }
+    .answer:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 2px; }
+    .answer.correct { border-color: #78a58f; background: #edf5ef; color: #245c49; }
+    .answer.incorrect { border-color: #d7a094; background: #fbefec; color: var(--red); }
+    .feedback { min-height: 26px; margin-top: 14px; font-size: 13px; font-weight: 700; }
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: var(--red); }
+    .meaning-feedback {
+      min-height: 22px;
+      margin-top: 4px;
+      color: #35433a;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .audio-feedback { min-height: 18px; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .example-box { margin-top: 12px; padding: 15px 17px; border: 1px solid #e3ebe3; border-radius: 12px; background: #f4f7f3; }
+    .example-title { color: var(--green); font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+    .example-box p { margin: 8px 0 0; line-height: 1.65; }
+    #example-jp { font-size: 20px; font-weight: 750; }
+    #example-hira { font-size: 17px; }
+    #example-my { color: var(--muted); font-size: 17px; }
+    .quiz-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
+    .quiet-button, .primary-button {
+      border: 0; border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 750;
+    }
+    .quiet-button { background: transparent; color: var(--muted); padding-left: 0; }
+    .quiet-button:disabled { cursor: not-allowed; opacity: .45; }
+    .primary-button { background: var(--green); color: white; }
+    .primary-button:hover { background: #194b3a; }
+    .side-card { padding: 20px; }
+    .side-title { margin: 0 0 17px; font-size: 14px; font-weight: 750; }
+    .setting-label { display: block; margin: 14px 0 7px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    select {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
+      color: var(--ink); background: white; font-size: 13px;
+    }
+    .stat-row { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 18px; padding-top: 15px; color: var(--muted); font-size: 12px; }
+    .stat-row strong { color: var(--ink); }
+    .tip { margin: 18px 0 0; padding: 12px; border-radius: 11px; background: #f7f5ee; color: #6f6b5d; font-size: 12px; line-height: 1.65; }
+    .wrong-review { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .wrong-review .primary-button { width: 100%; }
+    .wrong-review .quiet-button { padding: 9px 0 0; }
+    .wrong-history-link { display: block; text-decoration: none; }
+    .wrong-history-link:hover { text-decoration: underline; }
+    .result { display: none; text-align: center; padding: 55px 10px 20px; }
+    .result-mark { font-size: 48px; }
+    .result h2 { margin: 12px 0 8px; font-size: 27px; }
+    .result p { color: var(--muted); font-size: 14px; }
+    .result .primary-button { margin-top: 13px; }
+    .sources { margin-top: 27px; }
+    .sources summary { cursor: pointer; list-style: none; }
+    .sources summary::-webkit-details-marker { display: none; }
+    .source-card { padding: 19px 21px; }
+    .source-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .source-heading strong { font-size: 14px; }
+    .source-heading span { color: var(--muted); font-size: 12px; }
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 17px; }
+    .photo-grid img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .photo-caption { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    footer { padding: 0 0 30px; text-align: center; color: #9a9d94; font-size: 11px; }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 28px, 560px); }
+      main { padding-top: 35px; }
+      .workspace { grid-template-columns: 1fr; }
+      .side-card { order: -1; }
+      .side-card .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+      .side-title { margin-bottom: 5px; }
+      .tip, .stat-row { grid-column: 1 / -1; }
+      .quiz-card { min-height: 440px; padding: 22px 18px; }
+    }
+    @media (max-width: 450px) {
+      .answers { grid-template-columns: 1fr; gap: 8px; }
+      .typing-answer-form { grid-template-columns: 1fr; }
+      .answer { min-height: 49px; }
+      .photo-grid { grid-template-columns: 1fr; }
+      .brand { gap: 7px; font-size: 13px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .header-nav { gap: 7px; }
+      .page-link { font-size: 11px; }
+      .week-tag { padding: 7px 8px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="brand-mark">漢</span><span>ことばノート</span></div>
+    <nav class="header-nav">
+      <a class="page-link" href="./list.html">一覧</a>
+      <a class="page-link" href="./study.html">大画面</a>
+      <a class="page-link" href="./stroke-order.html">書き順</a>
+      <div class="week-tag" id="week-tag">WEEK 1 <span aria-hidden="true">·</span> DAY 1</div>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">Daily kanji practice</div>
+      <h1>漢字の読み方</h1>
+      <p class="subtitle">音読み・訓読み・ことばの読み方を練習しましょう。<br>ဓာတ်ပုံထဲက ကန်ဂျီတွေကို လေ့ကျင့်ပါ။</p>
+    </section>
+
+    <div class="workspace">
+      <section class="quiz-card" aria-label="Kanji quiz">
+        <div id="quiz">
+          <div class="quiz-top">
+            <span class="question-count" id="question-count">準備中…</span>
+            <span class="question-label" id="category-badge"></span>
+          </div>
+          <div class="progress-track" aria-label="Progress"><div class="progress-bar" id="progress-bar"></div></div>
+          <div id="question-area">
+            <div class="question-toolbar">
+              <div class="question-label" id="prompt-label">問題</div>
+              <button class="favorite-button" id="favorite-button" type="button" aria-pressed="false">☆ お気に入りに追加</button>
+            </div>
+            <div class="question-location" id="question-location" aria-live="polite"></div>
+            <h2 class="question" id="question"></h2>
+            <div class="question-hint" id="question-hint"></div>
+            <div class="answers" id="answers"></div>
+            <div class="feedback" id="feedback" aria-live="polite"></div>
+            <div class="meaning-feedback" id="meaning-feedback" aria-live="polite"></div>
+            <div class="audio-feedback" id="audio-feedback" aria-live="polite"></div>
+            <div class="example-box" id="example-box" hidden aria-live="polite">
+              <div class="example-title">Example sentence · 例文</div>
+              <p id="example-jp"></p>
+              <p class="example-reading"><span>ひらがな：</span><span id="example-hira"></span></p>
+              <p id="example-my"></p>
+            </div>
+            <div class="quiz-footer">
+              <button class="quiet-button" id="previous-button" type="button">← 前の問題</button>
+              <button class="quiet-button" id="skip-button" type="button">スキップ →</button>
+              <button class="primary-button" id="next-button" type="button" hidden>次の問題 →</button>
+            </div>
+          </div>
+          <div class="result" id="result" aria-live="polite">
+            <div class="result-mark" id="result-mark">🌿</div>
+            <h2 id="result-title">よくできました！</h2>
+            <p id="result-copy"></p>
+            <button class="primary-button" id="restart-button" type="button">もう一度挑戦する</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-card">
+        <h2 class="side-title">学習設定</h2>
+        <div class="settings">
+          <label class="setting-label" for="lesson-select">レッスン</label>
+          <select id="lesson-select">
+            <option value="allweeks">ALL WEEKS · ALL DAYS</option>
+            <optgroup label="WEEK 1">
+              <option value="week1all">ALL DAYS</option>
+              <option value="week1" selected>DAY 1</option>
+              <option value="week1day2">DAY 2</option>
+              <option value="week1day3">DAY 3</option>
+              <option value="week1day4">DAY 4</option>
+              <option value="week1day5">DAY 5</option>
+              <option value="week1day6">DAY 6</option>
+              <option value="week1day7">DAY 7</option>
+            </optgroup>
+            <optgroup label="WEEK 2">
+              <option value="week2all">ALL DAYS</option>
+              <option value="week2day1">DAY 1</option>
+              <option value="week2day2">DAY 2</option>
+              <option value="week2day3">DAY 3</option>
+              <option value="week2day4">DAY 4</option>
+              <option value="week2day5">DAY 5</option>
+              <option value="week2day6">DAY 6</option>
+              <option value="week2day7">DAY 7</option>
+            </optgroup>
+            <optgroup label="WEEK 3">
+              <option value="week3all">ALL DAYS</option>
+              <option value="week3">DAY 1</option>
+              <option value="week3day2">DAY 2</option>
+              <option value="week3day3">DAY 3</option>
+              <option value="week3day4">DAY 4</option>
+              <option value="week3day5">DAY 5</option>
+              <option value="week3day6">DAY 6</option>
+              <option value="week3day7">DAY 7</option>
+            </optgroup>
+            <optgroup label="WEEK 4">
+              <option value="week4all">ALL DAYS</option>
+              <option value="week4">DAY 1</option>
+            </optgroup>
+          </select>
+          <label class="setting-label" for="type-select">問題の種類</label>
+          <select id="type-select">
+            <option value="reading">ミックス（読み方3種類）</option>
+            <option value="all">ミックス（すべて）</option>
+            <option value="on">音読み</option>
+            <option value="kun">訓読み</option>
+            <option value="word">ことばの読み方</option>
+            <option value="meaning">ミャンマー語の意味</option>
+          </select>
+          <label class="setting-label" for="order-select">問題の順序</label>
+          <select id="order-select">
+            <option value="sequential" selected>順番どおり</option>
+            <option value="random">順番をシャッフル</option>
+          </select>
+          <label class="setting-label" for="length-select">問題数</label>
+          <select id="length-select">
+            <option value="10">10 問</option>
+            <option value="20">20 問</option>
+            <option value="all" selected>すべて</option>
+          </select>
+          <label class="setting-label" for="answer-mode-select">回答方法</label>
+          <select id="answer-mode-select">
+            <option value="choices" selected>選択肢から選ぶ</option>
+            <option value="typing">入力して答える</option>
+          </select>
+          <div class="stat-row"><span>今回の正解</span><strong id="score">0 / 0</strong></div>
+          <p class="tip">💡 音読みはカタカナ、訓読みはひらがなで表すことが多いです。</p>
+        </div>
+        <div class="wrong-review">
+          <button class="primary-button" id="retry-wrong-button" type="button" disabled>間違えた問題だけ復習（0）</button>
+          <button class="quiet-button" id="exit-wrong-review-button" type="button" hidden>通常の問題に戻る</button>
+          <a class="quiet-button wrong-history-link" id="wrong-history-link" href="./wrong-answers.html">間違えた記録を見る（0）</a>
+        </div>
+      </aside>
+    </div>
+
+    <details class="sources">
+      <summary class="source-card">
+        <div class="source-heading"><strong>学習した写真を見る</strong><span id="source-count">元の教材 2 枚　＋</span></div>
+      </summary>
+      <div class="photo-grid">
+        <figure>
+          <img id="source-image-1" src="./スクリーンショット 2026-11-30 150852.png" alt="Week 1 Day 1 kanji source, characters 禁 through 係">
+          <figcaption class="photo-caption" id="source-caption-1">教材 1 — 禁・煙・静・危・険・関・係</figcaption>
+        </figure>
+        <figure>
+          <img id="source-image-2" src="./スクリーンショット 2026-11-30 150837.png" alt="Week 1 Day 1 kanji source, characters 落 through 泳">
+          <figcaption class="photo-caption" id="source-caption-2">教材 2 — 落・石・飛・駐・捨・遊・泳</figcaption>
+        </figure>
+      </div>
+    </details>
+  </main>
+  <footer class="shell" id="footer-label">WEEK 1 · DAY 1　—　毎日少しずつ、漢字を身につけよう。</footer>
+
+  <script src="./kanji-data.js"></script>
+  <script>
+    const labels = window.kanjiLabels;
+    const lessons = window.kanjiLessons;
+    const quizStorageKey = "kanji-quiz-progress-v1";
+    const favoriteStorageKey = "kanji-favorites-v1";
+    const wrongAnswersStorageKey = "kanji-wrong-answers-v1";
+    const answerStatsStorageKey = "kanji-answer-stats-v1";
+    const canonicalLessonKeys = [
+      "week1", "week1day2", "week1day3", "week1day4", "week1day5", "week1day6", "week1day7",
+      "week2day1", "week2day2", "week2day3", "week2day4", "week2day5", "week2day6", "week2day7",
+      "week3", "week3day2", "week3day3", "week3day4", "week3day5", "week3day6", "week3day7",
+      "week4"
+    ];
+    const kanjiLocations = new WeakMap();
+    let nextKanjiNumber = 1;
+    canonicalLessonKeys.forEach((lessonKey) => {
+      lessons[lessonKey].kanji.forEach((item) => {
+        if (!kanjiLocations.has(item)) {
+          kanjiLocations.set(item, { lessonKey, number: nextKanjiNumber++ });
+        }
+      });
+    });
+    const favoriteKanji = loadFavoriteKanji();
+    let questions = [];
+
+    function buildQuestions(kanji) {
+      const lessonQuestions = [];
+      kanji.forEach((item) => {
+        const location = kanjiLocations.get(item);
+        const questionLocation = location
+          ? { lessonKey: location.lessonKey, kanjiNumber: location.number }
+          : {};
+        const myanmarMeanings = item.words.map((word) => word[3]).join("、");
+        if (item.on) lessonQuestions.push({
+          ...questionLocation,
+          id: `${item.character}:on`,
+          type: "on",
+          prompt: `${item.character} の音読みは何ですか？`,
+          answer: item.on,
+          kanji: item.character,
+          word: item.character,
+          myanmarMeaning: myanmarMeanings,
+          example: item.example
+        });
+        if (item.kun) lessonQuestions.push({
+          ...questionLocation,
+          id: `${item.character}:kun`,
+          type: "kun",
+          prompt: `${item.character} の訓読みは何ですか？`,
+          answer: item.kun,
+          kanji: item.character,
+          word: item.character,
+          myanmarMeaning: myanmarMeanings,
+          example: item.example
+        });
+        item.words.forEach(([word, reading, meaning, myanmarMeaning, sentence, hiragana, sentenceMyanmar]) => {
+          // Word examples are added to the data at runtime. Fall back to the
+          // kanji-level example so every question still has an example to show
+          // if a vocabulary example is missing or incomplete.
+          const example = sentence && hiragana && sentenceMyanmar
+            ? [sentence, hiragana, sentenceMyanmar]
+            : item.example;
+          lessonQuestions.push({
+            ...questionLocation,
+            id: `${item.character}:word:${word}`,
+            type: "word",
+            prompt: `${word} の読み方は何ですか？`,
+            answer: reading,
+            kanji: item.character,
+            word,
+            hint: meaning,
+            myanmarMeaning,
+            example
+          });
+          lessonQuestions.push({
+            ...questionLocation,
+            id: `${item.character}:meaning:${word}`,
+            type: "meaning",
+            prompt: `${word} のミャンマー語の意味は何ですか？`,
+            answer: myanmarMeaning,
+            kanji: item.character,
+            word,
+            hint: `読み方 · ${reading}`,
+            relatedReading: reading,
+            example
+          });
+        });
+      });
+      return lessonQuestions;
+    }
+
+    const allQuestionsById = new Map();
+    Object.values(lessons).forEach((lesson) => {
+      buildQuestions(lesson.kanji).forEach((question) => {
+        if (!allQuestionsById.has(question.id)) allQuestionsById.set(question.id, question);
+      });
+    });
+
+    function updateLesson(progress = null) {
+      const lessonKey = $("lesson-select").value;
+      let lesson = lessons[lessonKey];
+      if (lessonKey === "allweeks") {
+        const allLessons = Object.values(lessons);
+        lesson = {
+          label: "ALL WEEKS · ALL DAYS",
+          title: "All Weeks · All Days",
+          kanji: allLessons.flatMap((weekLesson) => weekLesson.kanji),
+          photos: allLessons.flatMap((weekLesson) => weekLesson.photos)
+        };
+      } else if (lessonKey === "week1all" || lessonKey === "week2all" || lessonKey === "week3all" || lessonKey === "week4all") {
+        const weekPrefix = lessonKey.replace("all", "");
+        const weekNumber = weekPrefix.replace("week", "");
+        const weekLessons = Object.entries(lessons).filter(([key]) =>
+          key === weekPrefix || key.startsWith(`${weekPrefix}day`)
+        );
+        const weekLabel = `WEEK ${weekNumber}`;
+        lesson = {
+          label: `${weekLabel} · ALL`,
+          title: `${weekLabel} · All Days`,
+          kanji: weekLessons.flatMap(([, weekLesson]) => weekLesson.kanji),
+          photos: weekLessons.flatMap(([, weekLesson]) => weekLesson.photos)
+        };
+      }
+      wrongReviewMode = Boolean(progress?.wrongReviewMode);
+      questions = wrongReviewMode ? buildWrongReviewQuestions() : buildQuestions(lesson.kanji);
+      if (wrongReviewMode && questions.length === 0) {
+        console.warn("Saved wrong-answer review no longer has any available questions.");
+        wrongReviewMode = false;
+        questions = buildQuestions(lesson.kanji);
+      }
+      if (wrongReviewMode) {
+        $("week-tag").textContent = "間違い復習";
+        $("footer-label").textContent = "間違えた問題だけを復習しています。";
+        document.title = "漢字の読み方 | 間違い復習";
+      } else {
+        const [week, day] = lesson.label.split(" · ");
+        $("week-tag").innerHTML = `${week} <span aria-hidden="true">·</span> ${day}`;
+        $("footer-label").textContent = `${lesson.label}　—　毎日少しずつ、漢字を身につけよう。`;
+        document.title = `漢字の読み方 | ${lesson.title}`;
+      }
+      updateWrongReviewControls();
+      lesson.photos.forEach(([src, caption, alt], index) => {
+        const number = index + 1;
+        if ($(`source-image-${number}`)) {
+          $(`source-image-${number}`).src = src;
+          $(`source-image-${number}`).alt = alt;
+          $(`source-caption-${number}`).textContent = caption;
+        }
+      });
+      if ($("source-count")) {
+        $("source-count").textContent = `元の教材 ${lesson.photos.length} 枚　＋`;
+      }
+      const canRestore = progress
+        && progress.lessonKey === lessonKey
+        && progress.type === $("type-select").value
+        && progress.order === $("order-select").value
+        && progress.length === $("length-select").value
+        && progress.answerMode === $("answer-mode-select").value
+        && Boolean(progress.wrongReviewMode) === wrongReviewMode;
+      if (!canRestore || !restoreQuiz(progress)) {
+        localStorage.removeItem(quizStorageKey);
+        startQuiz();
+      }
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const answerArea = $("answers");
+    let session = [];
+    let index = 0;
+    let score = 0;
+    let answered = false;
+    let selectedAnswer = null;
+    let options = [];
+    let answerHistory = [];
+    let wrongAnswers = loadWrongAnswers();
+    let answerStats = loadAnswerStats(wrongAnswers);
+    let wrongReviewMode = false;
+
+    function loadFavoriteKanji() {
+      const savedFavorites = localStorage.getItem(favoriteStorageKey);
+      if (!savedFavorites) return new Set();
+
+      let favorites;
+      try {
+        favorites = JSON.parse(savedFavorites);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.warn("Saved favorites were invalid and have been cleared.", error);
+        localStorage.removeItem(favoriteStorageKey);
+        return new Set();
+      }
+
+      if (!Array.isArray(favorites) || !favorites.every((character) => typeof character === "string")) {
+        console.warn("Saved favorites had an invalid shape and have been cleared.");
+        localStorage.removeItem(favoriteStorageKey);
+        return new Set();
+      }
+      return new Set(favorites);
+    }
+
+    function saveFavoriteKanji() {
+      localStorage.setItem(favoriteStorageKey, JSON.stringify([...favoriteKanji]));
+    }
+
+    function updateFavoriteButton(current) {
+      const isFavorite = favoriteKanji.has(current.kanji);
+      const button = $("favorite-button");
+      button.textContent = isFavorite ? "★ お気に入り済み" : "☆ お気に入りに追加";
+      button.setAttribute("aria-pressed", String(isFavorite));
+      button.setAttribute("aria-label", `${current.kanji} をお気に入り${isFavorite ? "から削除" : "に追加"}`);
+    }
+
+    function loadWrongAnswers() {
+      const savedAnswers = localStorage.getItem(wrongAnswersStorageKey);
+      if (!savedAnswers) return [];
+
+      let records;
+      try {
+        records = JSON.parse(savedAnswers);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.warn("Saved wrong-answer history was invalid and has been cleared.", error);
+        localStorage.removeItem(wrongAnswersStorageKey);
+        return [];
+      }
+
+      const validTypes = ["on", "kun", "word", "meaning"];
+      const valid = Array.isArray(records) && records.every((record) =>
+        record
+        && typeof record.timestamp === "string"
+        && !Number.isNaN(Date.parse(record.timestamp))
+        && typeof record.questionId === "string"
+        && typeof record.lessonKey === "string"
+        && typeof record.kanji === "string"
+        && typeof record.word === "string"
+        && typeof record.prompt === "string"
+        && validTypes.includes(record.type)
+        && typeof record.selectedAnswer === "string"
+        && typeof record.correctAnswer === "string"
+      );
+      if (!valid) {
+        console.warn("Saved wrong-answer history had an invalid shape and has been cleared.");
+        localStorage.removeItem(wrongAnswersStorageKey);
+        return [];
+      }
+      return records;
+    }
+
+    function saveWrongAnswers() {
+      localStorage.setItem(wrongAnswersStorageKey, JSON.stringify(wrongAnswers));
+    }
+
+    function loadAnswerStats(legacyWrongAnswers) {
+      const savedStats = localStorage.getItem(answerStatsStorageKey);
+      if (!savedStats) return seedWrongAnswerStats(legacyWrongAnswers);
+
+      let stats;
+      try {
+        stats = JSON.parse(savedStats);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.warn("Saved answer statistics were invalid and have been cleared.", error);
+        localStorage.removeItem(answerStatsStorageKey);
+        return seedWrongAnswerStats(legacyWrongAnswers);
+      }
+
+      const valid = stats
+        && typeof stats === "object"
+        && !Array.isArray(stats)
+        && Object.values(stats).every((counts) =>
+          counts
+          && Number.isSafeInteger(counts.correct)
+          && counts.correct >= 0
+          && Number.isSafeInteger(counts.incorrect)
+          && counts.incorrect >= 0
+        );
+      if (!valid) {
+        console.warn("Saved answer statistics had an invalid shape and have been cleared.");
+        localStorage.removeItem(answerStatsStorageKey);
+        return seedWrongAnswerStats(legacyWrongAnswers);
+      }
+      return stats;
+    }
+
+    function seedWrongAnswerStats(records) {
+      const stats = Object.create(null);
+      records.forEach((record) => {
+        const counts = stats[record.questionId] || { correct: 0, incorrect: 0 };
+        counts.incorrect++;
+        stats[record.questionId] = counts;
+      });
+      return stats;
+    }
+
+    function saveAnswerStats() {
+      localStorage.setItem(answerStatsStorageKey, JSON.stringify(answerStats));
+    }
+
+    function recordAnswerOutcome(current, isCorrect) {
+      const counts = Object.hasOwn(answerStats, current.id)
+        ? answerStats[current.id]
+        : { correct: 0, incorrect: 0 };
+      if (isCorrect) counts.correct++;
+      else counts.incorrect++;
+      answerStats[current.id] = counts;
+      saveAnswerStats();
+    }
+
+    function buildWrongReviewQuestions() {
+      const uniqueQuestions = new Map();
+      wrongAnswers.forEach((record) => {
+        const question = allQuestionsById.get(record.questionId);
+        if (question && !uniqueQuestions.has(record.questionId)) {
+          uniqueQuestions.set(record.questionId, question);
+        }
+      });
+      return [...uniqueQuestions.values()];
+    }
+
+    function updateWrongReviewControls() {
+      const reviewQuestions = buildWrongReviewQuestions();
+      $("retry-wrong-button").disabled = reviewQuestions.length === 0;
+      $("retry-wrong-button").textContent = wrongReviewMode
+        ? `間違いをもう一度復習（${reviewQuestions.length}）`
+        : `間違えた問題だけ復習（${reviewQuestions.length}）`;
+      $("exit-wrong-review-button").hidden = !wrongReviewMode;
+      $("wrong-history-link").textContent = `間違えた記録を見る（${wrongAnswers.length}）`;
+    }
+
+    function recordWrongAnswer(current) {
+      wrongAnswers.push({
+        timestamp: new Date().toISOString(),
+        questionId: current.id,
+        lessonKey: current.lessonKey || $("lesson-select").value,
+        kanjiNumber: current.kanjiNumber,
+        kanji: current.kanji,
+        word: current.word || current.kanji,
+        prompt: current.prompt,
+        type: current.type,
+        selectedAnswer: selectedAnswer,
+        correctAnswer: current.answer
+      });
+      saveWrongAnswers();
+      updateWrongReviewControls();
+    }
+
+    function loadProgress() {
+      const savedProgress = localStorage.getItem(quizStorageKey);
+      if (!savedProgress) return null;
+
+      let progress;
+      try {
+        progress = JSON.parse(savedProgress);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.warn("Saved quiz progress was invalid and has been cleared.", error);
+        localStorage.removeItem(quizStorageKey);
+        return null;
+      }
+
+      const valid = progress
+        && (
+          Object.prototype.hasOwnProperty.call(lessons, progress.lessonKey)
+          || progress.lessonKey === "allweeks"
+          || progress.lessonKey === "week1all"
+          || progress.lessonKey === "week2all"
+          || progress.lessonKey === "week3all"
+          || progress.lessonKey === "week4all"
+        )
+        && ["reading", "all", "on", "kun", "word", "meaning"].includes(progress.type)
+        && ["sequential", "random"].includes(progress.order)
+        && ["10", "20", "all"].includes(progress.length)
+        && ["choices", "typing"].includes(progress.answerMode)
+        && Array.isArray(progress.questionIndexes)
+        && progress.questionIndexes.length > 0
+        && progress.questionIndexes.every(Number.isInteger)
+        && Number.isInteger(progress.index)
+        && Number.isInteger(progress.score)
+        && typeof progress.answered === "boolean"
+        && (progress.selectedAnswer === null || typeof progress.selectedAnswer === "string")
+        && Array.isArray(progress.options)
+        && (progress.wrongReviewMode === undefined || typeof progress.wrongReviewMode === "boolean");
+
+      if (!valid) {
+        console.warn("Saved quiz progress had an invalid shape and has been cleared.");
+        localStorage.removeItem(quizStorageKey);
+        return null;
+      }
+      return progress;
+    }
+
+    function saveProgress() {
+      localStorage.setItem(quizStorageKey, JSON.stringify({
+        lessonKey: $("lesson-select").value,
+        type: $("type-select").value,
+        order: $("order-select").value,
+        length: $("length-select").value,
+        answerMode: $("answer-mode-select").value,
+        questionIndexes: session.map((question) => questions.indexOf(question)),
+        index,
+        score,
+        answered,
+        selectedAnswer,
+        options,
+        answerHistory,
+        wrongReviewMode
+      }));
+    }
+
+    function restoreQuiz(progress) {
+      session = progress.questionIndexes.map((questionIndex) => questions[questionIndex]);
+      const currentQuestion = session[progress.index];
+      const valid = session.every(Boolean)
+        && progress.index >= 0
+        && progress.index <= session.length
+        && progress.score >= 0
+        && progress.score <= progress.index + (progress.answered ? 1 : 0)
+        && (progress.index === session.length || (
+          progress.answerMode === "typing"
+            ? progress.answered
+              ? typeof progress.selectedAnswer === "string"
+              : progress.selectedAnswer === null
+            : (
+              Array.isArray(progress.options)
+              && progress.options.length > 0
+              && progress.options.length <= 4
+              && progress.options.every((option) => typeof option === "string")
+              && progress.options.includes(currentQuestion.answer)
+              && (progress.answered
+                ? typeof progress.selectedAnswer === "string" && progress.options.includes(progress.selectedAnswer)
+                : progress.selectedAnswer === null)
+            )
+        ));
+
+      if (!valid) {
+        console.warn("Saved quiz progress no longer matches the lesson data and has been cleared.");
+        localStorage.removeItem(quizStorageKey);
+        return false;
+      }
+
+      index = progress.index;
+      score = progress.score;
+      answered = progress.answered;
+      selectedAnswer = progress.selectedAnswer;
+      options = progress.options;
+      answerHistory = Array.isArray(progress.answerHistory)
+        ? progress.answerHistory
+        : (progress.answered
+          ? [{ selectedAnswer: progress.selectedAnswer, options: progress.options }]
+          : []);
+      $("question-area").hidden = false;
+      $("result").style.display = "none";
+      renderQuestion(true);
+      return true;
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatAnswerLabel(answer, currentType) {
+      if (currentType === "meaning") {
+        const matchingQuestion = questions.find((question) =>
+          question.type === "meaning" && question.answer === answer
+        );
+        return matchingQuestion
+          ? `${answer}（${matchingQuestion.relatedReading}）`
+          : answer;
+      }
+
+      if (currentType === "word") {
+        const matchingQuestion = questions.find((question) =>
+          question.type === "word" && question.answer === answer
+        );
+        return matchingQuestion
+          ? `${answer}（${matchingQuestion.myanmarMeaning}）`
+          : answer;
+      }
+
+      const matchingQuestion = questions.find((question) =>
+        (question.type === "on" || question.type === "kun")
+        && question.answer === answer
+        && question.myanmarMeaning
+      );
+      return matchingQuestion
+        ? `${answer}（${matchingQuestion.myanmarMeaning}）`
+        : answer;
+    }
+
+    function startQuiz() {
+      const selectedType = $("type-select").value;
+      const readingTypes = ["on", "kun", "word"];
+      const available = wrongReviewMode ? questions : questions.filter((question) =>
+        selectedType === "all"
+        || (selectedType === "reading" && readingTypes.includes(question.type))
+        || question.type === selectedType
+      );
+      const length = wrongReviewMode || $("length-select").value === "all"
+        ? available.length
+        : Number($("length-select").value);
+      const orderedQuestions = $("order-select").value === "sequential" ? available : shuffle(available);
+      session = orderedQuestions.slice(0, length);
+      index = 0;
+      score = 0;
+      answered = false;
+      selectedAnswer = null;
+      options = [];
+      answerHistory = [];
+      $("score").textContent = "0 / 0";
+      $("question-area").hidden = false;
+      $("result").style.display = "none";
+      renderQuestion();
+    }
+
+    function renderQuestion(restoring = false) {
+      if (index >= session.length) {
+        showResult();
+        return;
+      }
+      if (!restoring) {
+        const history = answerHistory[index];
+        answered = Boolean(history);
+        selectedAnswer = history?.selectedAnswer ?? null;
+        if (history) options = history.options;
+      }
+      const current = session[index];
+      updateFavoriteButton(current);
+      const sourceLesson = lessons[current.lessonKey];
+      $("question-location").textContent = `${sourceLesson?.label || "レッスン不明"} · 漢字 No. ${current.kanjiNumber ?? "?"}`;
+      const answerSource = wrongReviewMode ? [...allQuestionsById.values()] : questions;
+      const answerPool = [...new Set(answerSource.filter((question) => question.type === current.type).map((question) => question.answer))];
+      if ($("answer-mode-select").value === "choices"
+        && (!Array.isArray(options) || options.length === 0)) {
+        options = shuffle([current.answer, ...shuffle(answerPool.filter((answer) => answer !== current.answer)).slice(0, 3)]);
+      }
+      if (!restoring && !answered) {
+        options = shuffle([current.answer, ...shuffle(answerPool.filter((answer) => answer !== current.answer)).slice(0, 3)]);
+      }
+      $("question-count").textContent = `問題 ${index + 1} / ${session.length}`;
+      $("category-badge").textContent = labels[current.type];
+      $("progress-bar").style.width = `${(index / session.length) * 100}%`;
+      $("question").textContent = current.prompt;
+      $("question-hint").textContent = current.type === "meaning" ? current.hint ?? "" : "";
+      $("feedback").textContent = "";
+      $("feedback").className = "feedback";
+      $("meaning-feedback").textContent = "";
+      $("audio-feedback").textContent = "";
+      $("example-box").hidden = true;
+      $("example-jp").textContent = "";
+      $("example-hira").textContent = "";
+      $("example-my").textContent = "";
+      $("next-button").hidden = true;
+      $("previous-button").disabled = index === 0;
+      $("score").textContent = `${score} / ${index}`;
+      answerArea.replaceChildren();
+      if ($("answer-mode-select").value === "typing") {
+        answerArea.className = "";
+        const form = document.createElement("form");
+        form.className = "typing-answer-form";
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (answered) {
+            advanceToNextQuestion();
+            return;
+          }
+          chooseTypedAnswer(input.value, current);
+        });
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "typing-answer";
+        input.placeholder = "答えを入力";
+        input.autocomplete = "off";
+        input.value = answered ? (selectedAnswer ?? "") : "";
+        input.disabled = answered;
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.className = "primary-button typing-submit";
+        submit.textContent = "答える";
+        submit.disabled = answered;
+        form.append(input, submit);
+        answerArea.append(form);
+        if (!answered) input.focus();
+      } else {
+        answerArea.className = "answers";
+        options.forEach((option) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "answer";
+          button.textContent = option;
+          button.dataset.answer = option;
+          button.addEventListener("click", () => chooseAnswer(button, current));
+          answerArea.append(button);
+        });
+      }
+      if (answered) showAnswerState(current);
+      saveProgress();
+    }
+
+    function normalizeTypedAnswer(value) {
+      return value.normalize("NFKC").trim().replace(/\s+/g, "");
+    }
+
+    function speakCurrentReading(current) {
+      const synthesizer = window.speechSynthesis;
+      const Utterance = window.SpeechSynthesisUtterance;
+      const status = $("audio-feedback");
+      const reading = (current.relatedReading || current.answer).replaceAll("・", "、");
+      status.textContent = "";
+      if (!synthesizer || !Utterance) {
+        status.textContent = "ဤ browser တွင် အသံထွက်ဖတ်ခြင်းကို မပံ့ပိုးပါ။";
+        return;
+      }
+
+      const utterance = new Utterance(reading);
+      utterance.lang = "ja-JP";
+      utterance.rate = 0.9;
+      const japaneseVoice = synthesizer.getVoices().find((voice) => voice.lang.toLowerCase().startsWith("ja"));
+      if (japaneseVoice) utterance.voice = japaneseVoice;
+      utterance.onerror = (event) => {
+        if (event.error === "canceled" || event.error === "interrupted") return;
+        status.textContent = `အသံထွက်ဖတ်၍ မရပါ (${event.error})။`;
+      };
+      synthesizer.cancel();
+      synthesizer.speak(utterance);
+    }
+
+    function typedAnswerIsCorrect(inputValue, current) {
+      const normalizedInput = normalizeTypedAnswer(inputValue);
+      const acceptedAnswers = String(current.answer)
+        .split("・")
+        .map(normalizeTypedAnswer);
+      return acceptedAnswers.includes(normalizedInput);
+    }
+
+    function chooseTypedAnswer(inputValue, current) {
+      if (answered) return;
+      const typedValue = inputValue.trim();
+      if (!typedValue) return;
+      selectedAnswer = typedValue;
+      speakCurrentReading(current);
+      const isCorrect = typedAnswerIsCorrect(typedValue, current);
+      if (isCorrect) {
+        score++;
+      } else {
+        recordWrongAnswer(current);
+      }
+      recordAnswerOutcome(current, isCorrect);
+      answerHistory[index] = { selectedAnswer, options: [] };
+      showAnswerState(current);
+      saveProgress();
+    }
+
+    function chooseAnswer(button, current) {
+      if (answered) return;
+      selectedAnswer = button.dataset.answer;
+      const isCorrect = selectedAnswer === current.answer;
+      if (isCorrect) {
+        score++;
+      } else {
+        recordWrongAnswer(current);
+      }
+      recordAnswerOutcome(current, isCorrect);
+      answerHistory[index] = { selectedAnswer, options: [...options] };
+      showAnswerState(current);
+      saveProgress();
+    }
+
+    function showAnswerState(current) {
+      answered = true;
+      const typingMode = $("answer-mode-select").value === "typing";
+      const isCorrect = typingMode
+        ? typedAnswerIsCorrect(selectedAnswer ?? "", current)
+        : selectedAnswer === current.answer;
+      $("question-hint").textContent = current.type === "word" && current.hint
+        ? `Meaning · ${current.hint}`
+        : current.type === "meaning" ? current.hint ?? "" : "";
+      $("meaning-feedback").textContent = typingMode
+        ? ""
+        : (current.myanmarMeaning
+          ? `မြန်မာလို အဓိပ္ပာယ်: ${current.myanmarMeaning}`
+          : "");
+      if (typingMode) {
+        const input = answerArea.querySelector(".typing-answer");
+        const submit = answerArea.querySelector(".typing-submit");
+        if (input) {
+          input.value = `${selectedAnswer ?? ""}（正解: ${current.answer}${current.myanmarMeaning ? ` / ${current.myanmarMeaning}` : ""}）`;
+          input.disabled = true;
+          input.classList.add(isCorrect ? "correct" : "incorrect");
+        }
+        if (submit) submit.disabled = true;
+        if (isCorrect) {
+          $("feedback").textContent = "正解！その調子です。";
+          $("feedback").classList.add("good");
+        } else {
+          $("feedback").textContent = `おしい！正解は「${current.answer}」です。`;
+          $("feedback").classList.add("bad");
+        }
+      } else {
+        [...answerArea.children].forEach((item) => {
+          item.textContent = formatAnswerLabel(item.dataset.answer, current.type);
+        });
+        if (isCorrect) {
+          [...answerArea.children].find((item) => item.dataset.answer === current.answer)?.classList.add("correct");
+          $("feedback").textContent = "正解！その調子です。";
+          $("feedback").classList.add("good");
+        } else {
+          [...answerArea.children].find((item) => item.dataset.answer === selectedAnswer)?.classList.add("incorrect");
+          [...answerArea.children].find((item) => item.dataset.answer === current.answer)?.classList.add("correct");
+          $("feedback").textContent = `おしい！正解は「${current.answer}」です。`;
+          $("feedback").classList.add("bad");
+        }
+        [...answerArea.children].forEach((item) => { item.disabled = true; });
+      }
+      const example = Array.isArray(current.example) && current.example.length >= 3
+        ? current.example
+        : null;
+      $("example-jp").textContent = example?.[0] ?? "";
+      $("example-hira").textContent = example?.[1] ?? "";
+      $("example-my").textContent = example?.[2] ?? "";
+      $("example-box").hidden = !example;
+      $("score").textContent = `${score} / ${index + 1}`;
+      $("next-button").hidden = false;
+      $("next-button").textContent = index === session.length - 1 ? "結果を見る →" : "次の問題 →";
+    }
+
+    function showResult() {
+      $("question-area").hidden = true;
+      $("result").style.display = "block";
+      $("progress-bar").style.width = "100%";
+      $("question-count").textContent = "今回の結果";
+      $("category-badge").textContent = "";
+      $("score").textContent = `${score} / ${session.length}`;
+      const percentage = Math.round((score / session.length) * 100);
+      $("result-mark").textContent = percentage >= 80 ? "🎉" : "🌱";
+      $("result-title").textContent = percentage >= 80 ? "よくできました！" : "練習を続けましょう！";
+      $("result-copy").textContent = `${session.length} 問中 ${score} 問正解（${percentage}%）。もう一度挑戦してみましょう。`;
+      saveProgress();
+    }
+
+    function startWrongReview() {
+      const reviewQuestions = buildWrongReviewQuestions();
+      if (reviewQuestions.length === 0) return;
+      wrongReviewMode = true;
+      questions = reviewQuestions;
+      $("week-tag").textContent = "間違い復習";
+      $("footer-label").textContent = "間違えた問題だけを復習しています。";
+      document.title = "漢字の読み方 | 間違い復習";
+      updateWrongReviewControls();
+      startQuiz();
+    }
+
+    $("previous-button").addEventListener("click", () => {
+      if (index > 0) {
+        index--;
+        renderQuestion();
+      }
+    });
+    $("retry-wrong-button").addEventListener("click", startWrongReview);
+    $("exit-wrong-review-button").addEventListener("click", () => updateLesson());
+    $("favorite-button").addEventListener("click", () => {
+      const current = session[index];
+      if (favoriteKanji.has(current.kanji)) favoriteKanji.delete(current.kanji);
+      else favoriteKanji.add(current.kanji);
+      saveFavoriteKanji();
+      updateFavoriteButton(current);
+    });
+    function advanceToNextQuestion() {
+      index++;
+      renderQuestion();
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter"
+        || event.repeat
+        || $("answer-mode-select").value !== "typing"
+        || !answered) return;
+      event.preventDefault();
+      advanceToNextQuestion();
+    });
+    $("next-button").addEventListener("click", () => { index++; renderQuestion(); });
+    $("skip-button").addEventListener("click", () => { index++; renderQuestion(); });
+    $("restart-button").addEventListener("click", startQuiz);
+    $("lesson-select").addEventListener("change", updateLesson);
+    $("type-select").addEventListener("change", startQuiz);
+    $("order-select").addEventListener("change", startQuiz);
+    $("length-select").addEventListener("change", startQuiz);
+    $("answer-mode-select").addEventListener("change", () => {
+      if (answered) {
+        answerHistory[index] = {
+          selectedAnswer,
+          options: $("answer-mode-select").value === "choices"
+            ? (Array.isArray(options) && options.length ? options : [])
+            : []
+        };
+      }
+      renderQuestion();
+      saveProgress();
+    });
+    const savedProgress = loadProgress();
+    if (savedProgress) {
+      $("lesson-select").value = savedProgress.lessonKey;
+      $("type-select").value = savedProgress.type;
+      $("order-select").value = savedProgress.order;
+      $("length-select").value = savedProgress.length;
+      $("answer-mode-select").value = savedProgress.answerMode;
+    }
+    updateLesson(savedProgress);
+  </script>
+</body>
+</html>
