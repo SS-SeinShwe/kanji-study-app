@@ -17,11 +17,11 @@ Quiz progress, favorites, wrong answers, and answer statistics are stored in the
 
 ## Publish with GitHub Pages
 
-The site is configured to deploy on every push to `main`. Before the first deployment, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**. If the first workflow run failed before Pages was enabled, rerun it from the **Actions** tab.
+GitHub Pages publishes the `main` branch automatically after each push.
 
-Once enabled, the site will be available at <https://ss-seinshwe.github.io/kanji-study-app/>.
+The site is available at <https://ss-seinshwe.github.io/kanji-study-app/>.
 
-The deployment includes the HTML and JavaScript app files but excludes the PNG lesson-source images, whose rights are separate from the application license. The optional source-photo section hides itself if its images are unavailable.
+The published site excludes PNG lesson-source images, whose rights are separate from the application license. They remain available when running the app locally; the optional source-photo section hides itself online when the images are unavailable.
 
 ## License
 
