@@ -67,7 +67,7 @@
       border-radius: 17px; background: var(--card);
       box-shadow: 0 10px 28px rgba(35, 42, 34, .04);
     }
-    .card-heading { display: flex; align-items: center; gap: 13px; }
+    .card-heading { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
     .kanji-character { margin: 0; color: var(--green); font-size: 64px; line-height: 1; }
     .card-heading small { color: var(--muted); font-size: 11px; }
     .kanji-number {
@@ -75,6 +75,11 @@
       color: var(--muted); background: transparent; font-size: 11px; cursor: pointer;
     }
     .kanji-number:hover { color: var(--green); background: var(--green-soft); }
+    .lesson-marker {
+      margin-left: auto; padding: 6px 9px; border-radius: 999px;
+      color: var(--green); background: var(--green-soft); font-size: 11px;
+      font-weight: 750; white-space: nowrap;
+    }
     .readings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
     .reading-item { padding: 10px; border-radius: 10px; background: #f5f6f1; }
     .reading-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 10px; font-weight: 750; }
@@ -227,11 +232,17 @@
       "week8day1", "week8day3", "week8day4", "week8day5", "week8day6", "week8day7"
     ];
     const canonicalKanjiNumbers = new WeakMap();
+    const canonicalKanjiLocations = new WeakMap();
     let canonicalNumber = 1;
     canonicalLessonKeys.forEach((lessonKey) => {
+      const [, week, day = "1"] = lessonKey.match(/^week(\d+)(?:day(\d+))?$/);
+      const location = `WEEK ${week} · DAY ${day}`;
       lessons[lessonKey].kanji.forEach((item) => {
         if (!canonicalKanjiNumbers.has(item)) {
           canonicalKanjiNumbers.set(item, canonicalNumber++);
+        }
+        if (!canonicalKanjiLocations.has(item)) {
+          canonicalKanjiLocations.set(item, location);
         }
       });
     });
@@ -257,6 +268,7 @@
         history.replaceState(null, "", `#kanji-no-${stableNumber}`);
       });
       heading.append(numberButton);
+      heading.append(element("span", "lesson-marker", canonicalKanjiLocations.get(item) || ""));
       card.append(heading);
 
       const readings = element("div", "readings");

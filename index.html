@@ -139,7 +139,16 @@
     .primary-button { background: var(--green); color: white; }
     .primary-button:hover { background: #194b3a; }
     .side-card { padding: 20px; }
-    .side-title { margin: 0 0 17px; font-size: 14px; font-weight: 750; }
+    .settings-panel > .side-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 0 0 17px; font-size: 14px; font-weight: 750; cursor: pointer; list-style: none;
+    }
+    .settings-panel > .side-title::-webkit-details-marker { display: none; }
+    .settings-panel > .side-title::marker { content: ""; }
+    .settings-panel > .side-title::after { content: "＋"; color: var(--green); font-size: 17px; }
+    .settings-panel[open] > .side-title::after { content: "−"; }
+    .settings-panel:not([open]) > .side-title { margin-bottom: 0; }
+    .side-title:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 3px; }
     .setting-label { display: block; margin: 14px 0 7px; color: var(--muted); font-size: 11px; font-weight: 750; }
     select {
       width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
@@ -229,16 +238,16 @@
             <div class="feedback" id="feedback" aria-live="polite"></div>
             <div class="meaning-feedback" id="meaning-feedback" aria-live="polite"></div>
             <div class="audio-feedback" id="audio-feedback" aria-live="polite"></div>
+            <div class="quiz-footer">
+              <button class="quiet-button" id="previous-button" type="button">← 前の問題</button>
+              <button class="quiet-button" id="skip-button" type="button">スキップ →</button>
+              <button class="primary-button" id="next-button" type="button" hidden>次の問題 →</button>
+            </div>
             <div class="example-box" id="example-box" hidden aria-live="polite">
               <div class="example-title">Example sentence · 例文</div>
               <p id="example-jp"></p>
               <p class="example-reading"><span>ひらがな：</span><span id="example-hira"></span></p>
               <p id="example-my"></p>
-            </div>
-            <div class="quiz-footer">
-              <button class="quiet-button" id="previous-button" type="button">← 前の問題</button>
-              <button class="quiet-button" id="skip-button" type="button">スキップ →</button>
-              <button class="primary-button" id="next-button" type="button" hidden>次の問題 →</button>
             </div>
           </div>
           <div class="result" id="result" aria-live="polite">
@@ -251,8 +260,9 @@
       </section>
 
       <aside class="side-card">
-        <h2 class="side-title">学習設定</h2>
-        <div class="settings">
+        <details class="settings-panel" open>
+          <summary class="side-title"><span role="heading" aria-level="2">学習設定</span></summary>
+          <div class="settings">
           <label class="setting-label" for="lesson-select">レッスン</label>
           <select id="lesson-select">
             <option value="allweeks">ALL WEEKS · ALL DAYS</option>
@@ -357,7 +367,8 @@
           </select>
           <div class="stat-row"><span>今回の正解</span><strong id="score">0 / 0</strong></div>
           <p class="tip">💡 音読みはカタカナ、訓読みはひらがなで表すことが多いです。</p>
-        </div>
+          </div>
+        </details>
         <div class="wrong-review">
           <button class="primary-button" id="retry-wrong-button" type="button" disabled>間違えた問題だけ復習（0）</button>
           <button class="quiet-button" id="exit-wrong-review-button" type="button" hidden>通常の問題に戻る</button>
@@ -1167,12 +1178,26 @@
     }
 
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter"
-        || event.repeat
-        || $("answer-mode-select").value !== "typing"
-        || !answered) return;
-      event.preventDefault();
-      advanceToNextQuestion();
+      if (event.repeat) return;
+      const target = event.target;
+      const isEditing = target instanceof HTMLInputElement
+        || target instanceof HTMLTextAreaElement
+        || target instanceof HTMLSelectElement
+        || (target instanceof HTMLElement && target.isContentEditable);
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        if (isEditing || $("question-area").hidden) return;
+        event.preventDefault();
+        if (event.key === "ArrowRight") {
+          $("skip-button").click();
+        } else {
+          $("previous-button").click();
+        }
+        return;
+      }
+      if (event.key === "Enter" && answered && !isEditing && !$("question-area").hidden) {
+        event.preventDefault();
+        $("next-button").click();
+      }
     });
     $("next-button").addEventListener("click", () => { index++; renderQuestion(); });
     $("skip-button").addEventListener("click", () => { index++; renderQuestion(); });
