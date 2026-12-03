@@ -567,6 +567,17 @@
     }
 
     const $ = (id) => document.getElementById(id);
+    const sourceDetails = document.querySelector(".sources");
+    function hideUnavailableSourceImage(image) {
+      image.closest("figure").hidden = true;
+      if (![...sourceDetails.querySelectorAll("figure")].some((figure) => !figure.hidden)) {
+        sourceDetails.hidden = true;
+      }
+    }
+    sourceDetails.querySelectorAll("img").forEach((image) => {
+      image.addEventListener("error", () => hideUnavailableSourceImage(image));
+      if (image.complete && image.naturalWidth === 0) hideUnavailableSourceImage(image);
+    });
     const answerArea = $("answers");
     let session = [];
     let index = 0;
