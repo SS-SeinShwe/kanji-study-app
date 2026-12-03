@@ -71,6 +71,16 @@
     .question-label { color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .04em; }
     .question-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .question-location { margin-top: 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .jukugo-history {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-top: 10px; padding: 10px 11px;
+      border-radius: 9px; background: #f4f7f3; color: var(--muted); font-size: 12px;
+    }
+    .jukugo-history strong { color: var(--ink); }
+    .jukugo-history-title, .jukugo-history-unknown { grid-column: 1 / -1; }
+    .jukugo-history-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; }
+    .jukugo-history-mode-title { grid-column: 1 / -1; color: var(--green); font-weight: 750; }
+    .jukugo-history[hidden] { display: none; }
+    .jukugo-history-unknown[hidden] { display: none; }
     .favorite-button {
       flex: none; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px;
       color: var(--muted); background: white; font-size: 12px; font-weight: 700;
@@ -130,6 +140,11 @@
     #example-jp { font-size: 20px; font-weight: 750; }
     #example-hira { font-size: 17px; }
     #example-my { color: var(--muted); font-size: 17px; }
+    #example-extra .example-additional { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e3ebe3; }
+    #example-extra .example-additional p { margin: 6px 0 0; line-height: 1.65; }
+    #example-extra .example-additional-jp { font-size: 20px; font-weight: 750; }
+    #example-extra .example-additional-reading { font-size: 17px; }
+    #example-extra .example-additional-translation { color: var(--muted); font-size: 17px; }
     .quiz-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
     .quiet-button, .primary-button {
       border: 0; border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 750;
@@ -191,6 +206,7 @@
     @media (max-width: 450px) {
       .answers { grid-template-columns: 1fr; gap: 8px; }
       .typing-answer-form { grid-template-columns: 1fr; }
+      .jukugo-history { grid-template-columns: 1fr; }
       .answer { min-height: 49px; }
       .photo-grid { grid-template-columns: 1fr; }
       .brand { gap: 7px; font-size: 13px; }
@@ -232,6 +248,20 @@
               <button class="favorite-button" id="favorite-button" type="button" aria-pressed="false">☆ お気に入りに追加</button>
             </div>
             <div class="question-location" id="question-location" aria-live="polite"></div>
+            <div class="jukugo-history" id="jukugo-history" aria-live="polite" hidden>
+              <strong class="jukugo-history-title">この熟語の回答履歴</strong>
+              <div class="jukugo-history-mode">
+                <span class="jukugo-history-mode-title">入力回答（typing）</span>
+                <span>正解 <strong id="jukugo-history-typing-correct">0</strong> 回</span>
+                <span>間違い <strong id="jukugo-history-typing-incorrect">0</strong> 回</span>
+              </div>
+              <div class="jukugo-history-mode">
+                <span class="jukugo-history-mode-title">選択肢回答（select）</span>
+                <span>正解 <strong id="jukugo-history-choices-correct">0</strong> 回</span>
+                <span>間違い <strong id="jukugo-history-choices-incorrect">0</strong> 回</span>
+              </div>
+              <span class="jukugo-history-unknown" id="jukugo-history-unknown" hidden></span>
+            </div>
             <h2 class="question" id="question"></h2>
             <div class="question-hint" id="question-hint"></div>
             <div class="answers" id="answers"></div>
@@ -248,6 +278,7 @@
               <p id="example-jp"></p>
               <p class="example-reading"><span>ひらがな：</span><span id="example-hira"></span></p>
               <p id="example-my"></p>
+              <div id="example-extra"></div>
             </div>
           </div>
           <div class="result" id="result" aria-live="polite">
@@ -372,7 +403,7 @@
         <div class="wrong-review">
           <button class="primary-button" id="retry-wrong-button" type="button" disabled>間違えた問題だけ復習（0）</button>
           <button class="quiet-button" id="exit-wrong-review-button" type="button" hidden>通常の問題に戻る</button>
-          <a class="quiet-button wrong-history-link" id="wrong-history-link" href="./wrong-answers.html">間違えた記録を見る（0）</a>
+          <a class="quiet-button wrong-history-link" id="wrong-history-link" href="./answer.html">回答記録を見る</a>
         </div>
       </aside>
     </div>
@@ -402,6 +433,7 @@
     const quizStorageKey = "kanji-quiz-progress-v1";
     const favoriteStorageKey = "kanji-favorites-v1";
     const wrongAnswersStorageKey = "kanji-wrong-answers-v1";
+    const correctAnswersStorageKey = "kanji-correct-answers-v1";
     const answerStatsStorageKey = "kanji-answer-stats-v1";
     const canonicalLessonKeys = [
       "week1", "week1day2", "week1day3", "week1day4", "week1day5", "week1day6", "week1day7",
@@ -456,7 +488,7 @@
           myanmarMeaning: myanmarMeanings,
           example: item.example
         });
-        item.words.forEach(([word, reading, meaning, myanmarMeaning, sentence, hiragana, sentenceMyanmar]) => {
+        item.words.forEach(([word, reading, meaning, myanmarMeaning, sentence, hiragana, sentenceMyanmar, extraExamples = []]) => {
           // Word examples are added to the data at runtime. Fall back to the
           // kanji-level example so every question still has an example to show
           // if a vocabulary example is missing or incomplete.
@@ -473,7 +505,8 @@
             word,
             hint: meaning,
             myanmarMeaning,
-            example
+            example,
+            extraExamples
           });
           lessonQuestions.push({
             ...questionLocation,
@@ -485,7 +518,8 @@
             word,
             hint: `読み方 · ${reading}`,
             relatedReading: reading,
-            example
+            example,
+            extraExamples
           });
         });
       });
@@ -587,6 +621,7 @@
     let options = [];
     let answerHistory = [];
     let wrongAnswers = loadWrongAnswers();
+    let correctAnswers = loadCorrectAnswers();
     let answerStats = loadAnswerStats(wrongAnswers);
     let wrongReviewMode = false;
 
@@ -664,6 +699,49 @@
       localStorage.setItem(wrongAnswersStorageKey, JSON.stringify(wrongAnswers));
     }
 
+    function loadCorrectAnswers() {
+      const savedAnswers = localStorage.getItem(correctAnswersStorageKey);
+      if (!savedAnswers) return [];
+
+      let records;
+      try {
+        records = JSON.parse(savedAnswers);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.warn("Saved correct-answer history was invalid and has been cleared.", error);
+        localStorage.removeItem(correctAnswersStorageKey);
+        return [];
+      }
+
+      const validTypes = ["on", "kun", "word", "meaning"];
+      const valid = Array.isArray(records) && records.every((record) =>
+        record
+        && typeof record.timestamp === "string"
+        && !Number.isNaN(Date.parse(record.timestamp))
+        && typeof record.questionId === "string"
+        && typeof record.lessonKey === "string"
+        && typeof record.kanji === "string"
+        && typeof record.word === "string"
+        && typeof record.prompt === "string"
+        && validTypes.includes(record.type)
+        && ["choices", "typing"].includes(record.answerMode)
+        && typeof record.selectedAnswer === "string"
+        && typeof record.correctAnswer === "string"
+        && (record.kanjiNumber === undefined
+          || (Number.isInteger(record.kanjiNumber) && record.kanjiNumber > 0))
+      );
+      if (!valid) {
+        console.warn("Saved correct-answer history had an invalid shape and has been cleared.");
+        localStorage.removeItem(correctAnswersStorageKey);
+        return [];
+      }
+      return records;
+    }
+
+    function saveCorrectAnswers() {
+      localStorage.setItem(correctAnswersStorageKey, JSON.stringify(correctAnswers));
+    }
+
     function loadAnswerStats(legacyWrongAnswers) {
       const savedStats = localStorage.getItem(answerStatsStorageKey);
       if (!savedStats) return seedWrongAnswerStats(legacyWrongAnswers);
@@ -687,6 +765,16 @@
           && counts.correct >= 0
           && Number.isSafeInteger(counts.incorrect)
           && counts.incorrect >= 0
+          && (counts.correctChoices === undefined
+            || (Number.isSafeInteger(counts.correctChoices) && counts.correctChoices >= 0))
+          && (counts.correctTyping === undefined
+            || (Number.isSafeInteger(counts.correctTyping) && counts.correctTyping >= 0))
+          && (counts.incorrectChoices === undefined
+            || (Number.isSafeInteger(counts.incorrectChoices) && counts.incorrectChoices >= 0))
+          && (counts.incorrectTyping === undefined
+            || (Number.isSafeInteger(counts.incorrectTyping) && counts.incorrectTyping >= 0))
+          && (counts.correctChoices ?? 0) + (counts.correctTyping ?? 0) <= counts.correct
+          && (counts.incorrectChoices ?? 0) + (counts.incorrectTyping ?? 0) <= counts.incorrect
         );
       if (!valid) {
         console.warn("Saved answer statistics had an invalid shape and have been cleared.");
@@ -710,14 +798,90 @@
       localStorage.setItem(answerStatsStorageKey, JSON.stringify(answerStats));
     }
 
-    function recordAnswerOutcome(current, isCorrect) {
+    function recordAnswerOutcome(current, isCorrect, answerMode) {
+      if (answerMode !== "choices" && answerMode !== "typing") {
+        throw new Error(`Unknown answer mode: ${answerMode}`);
+      }
       const counts = Object.hasOwn(answerStats, current.id)
         ? answerStats[current.id]
-        : { correct: 0, incorrect: 0 };
-      if (isCorrect) counts.correct++;
-      else counts.incorrect++;
+        : {
+          correct: 0,
+          incorrect: 0,
+          correctChoices: 0,
+          correctTyping: 0,
+          incorrectChoices: 0,
+          incorrectTyping: 0
+        };
+      const outcome = isCorrect ? "correct" : "incorrect";
+      const mode = answerMode === "typing" ? "Typing" : "Choices";
+      counts[outcome]++;
+      const modeCount = `${outcome}${mode}`;
+      counts[modeCount] = (counts[modeCount] ?? 0) + 1;
       answerStats[current.id] = counts;
+      if (isCorrect) {
+        correctAnswers.push({
+          timestamp: new Date().toISOString(),
+          questionId: current.id,
+          lessonKey: current.lessonKey || $("lesson-select").value,
+          kanjiNumber: current.kanjiNumber,
+          kanji: current.kanji,
+          word: current.word || current.kanji,
+          prompt: current.prompt,
+          type: current.type,
+          answerMode,
+          selectedAnswer,
+          correctAnswer: current.answer
+        });
+        saveCorrectAnswers();
+      }
+      updateJukugoHistoryDisplay(current);
       saveAnswerStats();
+    }
+
+    function updateJukugoHistoryDisplay(current) {
+      const history = $("jukugo-history");
+      const isJukugoQuestion = current.type === "word" || current.type === "meaning";
+      history.hidden = !isJukugoQuestion;
+      if (!isJukugoQuestion) return;
+
+      const matchingQuestionIds = new Set(
+        [...allQuestionsById.values()]
+          .filter((question) =>
+            (question.type === "word" || question.type === "meaning")
+            && question.word === current.word
+          )
+          .map((question) => question.id)
+      );
+      const counts = Object.entries(answerStats).reduce((total, [questionId, answerCounts]) => {
+        if (matchingQuestionIds.has(questionId)) {
+          total.typingCorrect += answerCounts.correctTyping ?? 0;
+          total.choicesCorrect += answerCounts.correctChoices ?? 0;
+          total.typingIncorrect += answerCounts.incorrectTyping ?? 0;
+          total.choicesIncorrect += answerCounts.incorrectChoices ?? 0;
+          total.unknownCorrect += answerCounts.correct
+            - (answerCounts.correctTyping ?? 0)
+            - (answerCounts.correctChoices ?? 0);
+          total.unknownIncorrect += answerCounts.incorrect
+            - (answerCounts.incorrectTyping ?? 0)
+            - (answerCounts.incorrectChoices ?? 0);
+        }
+        return total;
+      }, {
+        typingCorrect: 0,
+        typingIncorrect: 0,
+        choicesCorrect: 0,
+        choicesIncorrect: 0,
+        unknownCorrect: 0,
+        unknownIncorrect: 0
+      });
+      $("jukugo-history-typing-correct").textContent = counts.typingCorrect;
+      $("jukugo-history-typing-incorrect").textContent = counts.typingIncorrect;
+      $("jukugo-history-choices-correct").textContent = counts.choicesCorrect;
+      $("jukugo-history-choices-incorrect").textContent = counts.choicesIncorrect;
+      const unknownHistory = $("jukugo-history-unknown");
+      unknownHistory.hidden = counts.unknownCorrect === 0 && counts.unknownIncorrect === 0;
+      unknownHistory.textContent =
+        `過去の記録（回答方法不明）: 正解 ${counts.unknownCorrect} 回 · 間違い ${counts.unknownIncorrect} 回`;
     }
 
     function buildWrongReviewQuestions() {
@@ -738,7 +902,7 @@
         ? `間違いをもう一度復習（${reviewQuestions.length}）`
         : `間違えた問題だけ復習（${reviewQuestions.length}）`;
       $("exit-wrong-review-button").hidden = !wrongReviewMode;
-      $("wrong-history-link").textContent = `間違えた記録を見る（${wrongAnswers.length}）`;
+      $("wrong-history-link").textContent = "回答記録を見る";
     }
 
     function recordWrongAnswer(current) {
@@ -943,6 +1107,7 @@
         if (history) options = history.options;
       }
       const current = session[index];
+      updateJukugoHistoryDisplay(current);
       updateFavoriteButton(current);
       const sourceLesson = lessons[current.lessonKey];
       $("question-location").textContent = `${sourceLesson?.label || "レッスン不明"} · 漢字 No. ${current.kanjiNumber ?? "?"}`;
@@ -968,6 +1133,7 @@
       $("example-jp").textContent = "";
       $("example-hira").textContent = "";
       $("example-my").textContent = "";
+      $("example-extra").replaceChildren();
       $("next-button").hidden = true;
       $("previous-button").disabled = index === 0;
       $("score").textContent = `${score} / ${index}`;
@@ -1063,7 +1229,7 @@
       } else {
         recordWrongAnswer(current);
       }
-      recordAnswerOutcome(current, isCorrect);
+      recordAnswerOutcome(current, isCorrect, "typing");
       answerHistory[index] = { selectedAnswer, options: [] };
       showAnswerState(current);
       saveProgress();
@@ -1078,7 +1244,7 @@
       } else {
         recordWrongAnswer(current);
       }
-      recordAnswerOutcome(current, isCorrect);
+      recordAnswerOutcome(current, isCorrect, "choices");
       answerHistory[index] = { selectedAnswer, options: [...options] };
       showAnswerState(current);
       saveProgress();
@@ -1136,6 +1302,21 @@
       $("example-jp").textContent = example?.[0] ?? "";
       $("example-hira").textContent = example?.[1] ?? "";
       $("example-my").textContent = example?.[2] ?? "";
+      (current.extraExamples || []).forEach(([sentence, hiragana, sentenceMyanmar], index) => {
+        const block = document.createElement("div");
+        block.className = "example-additional";
+        const sentenceElement = document.createElement("p");
+        sentenceElement.className = "example-additional-jp";
+        sentenceElement.textContent = `${index + 2}. ${sentence}`;
+        const hiraganaElement = document.createElement("p");
+        hiraganaElement.className = "example-additional-reading";
+        hiraganaElement.textContent = `ひらがな：${hiragana}`;
+        const translationElement = document.createElement("p");
+        translationElement.className = "example-additional-translation";
+        translationElement.textContent = sentenceMyanmar;
+        block.append(sentenceElement, hiraganaElement, translationElement);
+        $("example-extra").append(block);
+      });
       $("example-box").hidden = !example;
       $("score").textContent = `${score} / ${index + 1}`;
       $("next-button").hidden = false;

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f5f1">
-  <title>間違えた記録 | ことばノート</title>
+  <title>回答記録 | ことばノート</title>
   <style>
     :root {
       color-scheme: light;
@@ -59,19 +59,23 @@
     .history-record-count strong { color: var(--ink); font-size: 16px; }
     .answer-total strong { color: var(--green); }
     .answer-total.incorrect strong { color: var(--red); }
-    .answer-stats-details { margin: 24px 0; }
-    .answer-stats-summary {
+    .answer-stats-details, .correct-history-details, .record-history-details { margin: 24px 0; }
+    .answer-stats-summary, .correct-history-summary, .record-history-summary {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 14px 17px; border: 1px solid var(--line); border-radius: 14px;
       background: var(--card); cursor: pointer; font-size: 16px; font-weight: 750;
       list-style: none;
     }
-    .answer-stats-summary::-webkit-details-marker { display: none; }
-    .answer-stats-summary:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 2px; }
+    .answer-stats-summary::-webkit-details-marker, .correct-history-summary::-webkit-details-marker, .record-history-summary::-webkit-details-marker { display: none; }
+    .answer-stats-summary:focus-visible, .correct-history-summary:focus-visible, .record-history-summary:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 2px; }
     .answer-stats-summary-meta { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
-    .answer-stats-summary .disclosure-icon { color: var(--green); font-size: 18px; }
-    .answer-stats-details[open] .disclosure-icon { transform: rotate(45deg); }
+    .answer-stats-summary .disclosure-icon, .correct-history-summary .disclosure-icon, .record-history-summary .disclosure-icon { color: var(--green); font-size: 18px; }
+    .answer-stats-details[open] .disclosure-icon, .correct-history-details[open] .disclosure-icon, .record-history-details[open] .disclosure-icon { transform: rotate(45deg); }
     .answer-stats-content { padding-top: 12px; }
+    .correct-history-summary .section-title, .record-history-summary .section-title { margin: 0; }
+    .record-history-content { padding-top: 12px; }
+    .past-correct-summary { margin: 0 0 12px; padding: 12px 14px; border-radius: 11px; background: var(--green-soft); color: var(--muted); font-size: 13px; }
+    .past-correct-summary strong { color: var(--green); }
     .answer-stat-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
     .answer-stat-card {
       padding: 15px 17px; border: 1px solid var(--line); border-radius: 14px;
@@ -85,8 +89,8 @@
     .answer-stat-counts strong { color: var(--ink); }
     .answer-stat-counts .correct strong { color: var(--green); }
     .answer-stat-counts .incorrect strong { color: var(--red); }
-    .record-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 11px; }
-    .record-toolbar .section-title { margin: 0; }
+    .answer-stat-toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+    .record-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 0 0 12px; }
     .record-sort { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
     .record-sort select {
       padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px;
@@ -114,9 +118,11 @@
     .record-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .answer-box { min-width: 0; padding: 11px 13px; border-radius: 11px; background: #f5f6f1; }
     .answer-box.wrong { background: #fbefec; }
+    .answer-box.correct { background: #edf5ef; }
     .answer-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
     .answer-value { overflow-wrap: anywhere; font-size: 16px; font-weight: 750; }
     .answer-box.wrong .answer-value { color: var(--red); }
+    .answer-box.correct .answer-value { color: var(--green); }
     .empty-state, .error-state {
       padding: 40px 18px; border: 1px solid var(--line); border-radius: 16px;
       background: var(--card); text-align: center; color: var(--muted); line-height: 1.7;
@@ -150,10 +156,10 @@
   <main class="shell">
     <section>
       <div class="eyebrow">Review history</div>
-      <h1>間違えた記録</h1>
-      <p class="subtitle">回答した言葉ごとの回数と、間違えた日時・入力した答えを確認できます。<br>ဖြေထားတဲ့ စကားလုံးတစ်လုံးချင်းစီရဲ့ အကြိမ်ရေနဲ့ မှန်/မှား အရေအတွက်ကို ကြည့်နိုင်ပါတယ်။</p>
+      <h1>回答記録</h1>
+      <p class="subtitle">正解・間違いの回数と、回答した日時・答えを確認できます。<br>ဖြေဆိုမှုအမှား/အမှန် အကြိမ်ရေနဲ့ အဖြေမှတ်တမ်းတွေကို ကြည့်နိုင်ပါတယ်။</p>
     </section>
-    <section aria-label="Wrong answer history">
+    <section aria-label="Answer history">
       <div class="history-summary">
         <div class="history-record-count"><span>間違えた記録</span><strong id="record-count">0 件</strong></div>
         <div class="answer-totals" aria-live="polite">
@@ -170,30 +176,72 @@
           </span>
         </summary>
         <div class="answer-stats-content">
+          <div class="answer-stat-toolbar">
+            <label class="record-sort" for="answer-stat-sort-select">
+              並び順
+              <select id="answer-stat-sort-select">
+                <option value="number-asc">漢字 No.（昇順）</option>
+                <option value="answer-desc">回答数（多い順）</option>
+                <option value="answer-asc">回答数（少ない順）</option>
+                <option value="correct-desc">正解数（多い順）</option>
+                <option value="correct-asc">正解数（少ない順）</option>
+                <option value="incorrect-desc">間違い数（多い順）</option>
+                <option value="incorrect-asc">間違い数（少ない順）</option>
+              </select>
+            </label>
+          </div>
           <p class="empty-state" id="answer-stat-empty" hidden>まだ回答記録はありません。<br>ဖြေဆိုမှုမှတ်တမ်း မရှိသေးပါ။</p>
           <ol class="answer-stat-list" id="answer-stat-list"></ol>
         </div>
       </details>
-      <div class="record-toolbar">
-        <h2 class="section-title">間違えた記録</h2>
-        <label class="record-sort" for="wrong-sort-select">
-          並び順
-          <select id="wrong-sort-select">
-            <option value="date-desc">記録日時（新しい順）</option>
-            <option value="number-asc">漢字 No.（昇順）</option>
-            <option value="number-desc">漢字 No.（降順）</option>
-          </select>
-        </label>
-      </div>
-      <p class="empty-state" id="empty-state" hidden>まだ間違い記録はありません。<br>အမှားမှတ်တမ်း မရှိသေးပါ။</p>
-      <p class="error-state" id="error-state" hidden></p>
-      <ol class="record-list" id="record-list"></ol>
+      <details class="correct-history-details" open>
+        <summary class="correct-history-summary record-history-summary">
+          <h2 class="section-title">正しい記録</h2>
+          <span class="answer-stats-summary-meta">
+            <span id="correct-record-count">0 件</span>
+            <span class="disclosure-icon" aria-hidden="true">＋</span>
+          </span>
+        </summary>
+        <div class="record-history-content">
+          <p class="past-correct-summary" id="past-correct-summary" hidden></p>
+          <p class="empty-state" id="correct-record-empty" hidden>まだ正しい記録はありません。<br>မှန်ကန်သောအဖြေမှတ်တမ်း မရှိသေးပါ။</p>
+          <ol class="record-list" id="correct-record-list"></ol>
+        </div>
+      </details>
+      <details class="record-history-details" open>
+        <summary class="record-history-summary">
+          <h2 class="section-title">間違えた記録</h2>
+          <span class="disclosure-icon" aria-hidden="true">＋</span>
+        </summary>
+        <div class="record-history-content">
+          <div class="record-toolbar">
+            <label class="record-sort" for="wrong-sort-select">
+              並び順
+              <select id="wrong-sort-select">
+                <option value="date-desc">記録日時（新しい順）</option>
+                <option value="answer-desc">回答数（多い順）</option>
+                <option value="answer-asc">回答数（少ない順）</option>
+                <option value="correct-desc">正解数（多い順）</option>
+                <option value="correct-asc">正解数（少ない順）</option>
+                <option value="incorrect-desc">間違い数（多い順）</option>
+                <option value="incorrect-asc">間違い数（少ない順）</option>
+                <option value="number-asc">漢字 No.（昇順）</option>
+                <option value="number-desc">漢字 No.（降順）</option>
+              </select>
+            </label>
+          </div>
+          <p class="empty-state" id="empty-state" hidden>まだ間違い記録はありません。<br>အမှားမှတ်တမ်း မရှိသေးပါ။</p>
+          <p class="error-state" id="error-state" hidden></p>
+          <ol class="record-list" id="record-list"></ol>
+        </div>
+      </details>
     </section>
   </main>
   <footer class="shell">ことばノート — 間違えた問題を少しずつ復習しましょう。</footer>
   <script src="./kanji-data.js"></script>
   <script>
     const wrongAnswersStorageKey = "kanji-wrong-answers-v1";
+    const correctAnswersStorageKey = "kanji-correct-answers-v1";
     const answerStatsStorageKey = "kanji-answer-stats-v1";
     const typeLabels = {
       on: "音読み",
@@ -243,7 +291,9 @@
       });
     });
     let wrongAnswerRecords = [];
+    let correctAnswerRecords = [];
     let answerStatsError = "";
+    let correctHistoryError = "";
 
     function isValidRecord(record) {
       return record
@@ -259,6 +309,29 @@
         && typeof record.correctAnswer === "string"
         && (record.kanjiNumber === undefined
           || (Number.isInteger(record.kanjiNumber) && record.kanjiNumber > 0));
+    }
+
+    function loadCorrectAnswerRecords() {
+      const savedRecords = localStorage.getItem(correctAnswersStorageKey);
+      if (!savedRecords) return [];
+
+      let records;
+      try {
+        records = JSON.parse(savedRecords);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        correctHistoryError = "正しい記録を読み込めません。保存データが壊れている可能性があります。";
+        return [];
+      }
+
+      if (!Array.isArray(records)
+        || !records.every((record) =>
+          isValidRecord(record) && ["choices", "typing"].includes(record.answerMode)
+        )) {
+        correctHistoryError = "正しい記録の形式が正しくないため、表示できません。";
+        return [];
+      }
+      return records;
     }
 
     function loadAnswerStats() {
@@ -283,6 +356,16 @@
           && counts.correct >= 0
           && Number.isSafeInteger(counts.incorrect)
           && counts.incorrect >= 0
+          && (counts.correctChoices === undefined
+            || (Number.isSafeInteger(counts.correctChoices) && counts.correctChoices >= 0))
+          && (counts.correctTyping === undefined
+            || (Number.isSafeInteger(counts.correctTyping) && counts.correctTyping >= 0))
+          && (counts.incorrectChoices === undefined
+            || (Number.isSafeInteger(counts.incorrectChoices) && counts.incorrectChoices >= 0))
+          && (counts.incorrectTyping === undefined
+            || (Number.isSafeInteger(counts.incorrectTyping) && counts.incorrectTyping >= 0))
+          && (counts.correctChoices ?? 0) + (counts.correctTyping ?? 0) <= counts.correct
+          && (counts.incorrectChoices ?? 0) + (counts.incorrectTyping ?? 0) <= counts.incorrect
         );
       if (!valid) {
         answerStatsError = "正解・間違い回数の保存形式が正しくありません。";
@@ -386,9 +469,16 @@
       prompt.textContent = record.prompt;
       const stats = document.createElement("div");
       stats.className = "record-stats";
+      const answerCount = createCountLabel("回答", answerCounts.correct + answerCounts.incorrect);
       const correctCount = createCountLabel("正解", answerCounts.correct);
+      const correctChoicesCount = createCountLabel("選択で正解", answerCounts.correctChoices, "correct");
+      const correctTypingCount = createCountLabel("入力で正解", answerCounts.correctTyping, "correct");
       const incorrectCount = createCountLabel("間違い", answerCounts.incorrect, "incorrect");
-      stats.append(correctCount, incorrectCount);
+      stats.append(answerCount, correctCount, correctChoicesCount, correctTypingCount);
+      if (answerCounts.correctUnclassified > 0) {
+        stats.append(createCountLabel("方法不明", answerCounts.correctUnclassified));
+      }
+      stats.append(incorrectCount);
 
       const answers = document.createElement("div");
       answers.className = "record-answers";
@@ -407,6 +497,56 @@
       });
 
       item.append(meta, title, prompt, stats, answers);
+      return item;
+    }
+
+    function createCorrectRecordCard(record, location) {
+      const item = document.createElement("li");
+      item.className = "record-card";
+
+      const meta = document.createElement("div");
+      meta.className = "record-meta";
+      const date = document.createElement("time");
+      date.dateTime = record.timestamp;
+      date.textContent = new Date(record.timestamp).toLocaleString();
+      const lesson = document.createElement("span");
+      lesson.className = "record-lesson";
+      lesson.textContent = getLessonLabel(location?.lessonKey || record.lessonKey);
+      const number = document.createElement("span");
+      number.className = "record-number";
+      number.textContent = `漢字 No. ${location?.number ?? "?"}`;
+      const type = document.createElement("span");
+      type.textContent = typeLabels[record.type];
+      const answerMode = document.createElement("span");
+      answerMode.textContent = record.answerMode === "typing" ? "入力回答" : "選択肢回答";
+      meta.append(date, lesson, number, type, answerMode);
+
+      const title = document.createElement("h2");
+      title.className = "record-title";
+      title.textContent = record.word === record.kanji
+        ? record.kanji
+        : `${record.kanji} · ${record.word}`;
+      const prompt = document.createElement("p");
+      prompt.className = "record-prompt";
+      prompt.textContent = record.prompt;
+
+      const answers = document.createElement("div");
+      answers.className = "record-answers";
+      [[ "correct", record.answerMode === "typing" ? "入力した答え" : "選択した答え", record.selectedAnswer ],
+        [ "correct", "正解", record.correctAnswer ]].forEach(([className, labelText, valueText]) => {
+        const box = document.createElement("div");
+        box.className = `answer-box ${className}`.trim();
+        const label = document.createElement("span");
+        label.className = "answer-label";
+        label.textContent = labelText;
+        const value = document.createElement("div");
+        value.className = "answer-value";
+        value.textContent = valueText;
+        box.append(label, value);
+        answers.append(box);
+      });
+
+      item.append(meta, title, prompt, answers);
       return item;
     }
 
@@ -434,8 +574,13 @@
       counts.append(
         createCountLabel("回答", answerCounts.correct + answerCounts.incorrect),
         createCountLabel("正解", answerCounts.correct, "correct"),
-        createCountLabel("間違い", answerCounts.incorrect, "incorrect")
+        createCountLabel("選択で正解", answerCounts.correctChoices, "correct"),
+        createCountLabel("入力で正解", answerCounts.correctTyping, "correct")
       );
+      if (answerCounts.correctUnclassified > 0) {
+        counts.append(createCountLabel("方法不明", answerCounts.correctUnclassified));
+      }
+      counts.append(createCountLabel("間違い", answerCounts.incorrect, "incorrect"));
       item.append(heading, prompt, counts);
       return item;
     }
@@ -453,6 +598,7 @@
       const rawRecords = localStorage.getItem(wrongAnswersStorageKey);
       wrongAnswerRecords = [];
       answerStatsError = "";
+      correctHistoryError = "";
       $("error-state").hidden = true;
       if (rawRecords) {
         let parsed;
@@ -473,6 +619,7 @@
       }
 
       const answerStats = loadAnswerStats();
+      correctAnswerRecords = loadCorrectAnswerRecords();
       const wrongCountsByQuestion = new Map();
       wrongAnswerRecords.forEach((record) => {
         wrongCountsByQuestion.set(
@@ -480,31 +627,86 @@
           (wrongCountsByQuestion.get(record.questionId) || 0) + 1
         );
       });
-      const questionIds = new Set([...Object.keys(answerStats), ...wrongCountsByQuestion.keys()]);
+      const correctRecordsByQuestion = new Map();
+      correctAnswerRecords.forEach((record) => {
+        correctRecordsByQuestion.set(
+          record.questionId,
+          (correctRecordsByQuestion.get(record.questionId) || 0) + 1
+        );
+      });
+      const questionIds = new Set([
+        ...Object.keys(answerStats),
+        ...wrongCountsByQuestion.keys(),
+        ...correctRecordsByQuestion.keys()
+      ]);
       const recordByQuestion = new Map();
       wrongAnswerRecords.forEach((record) => {
+        if (!recordByQuestion.has(record.questionId)) recordByQuestion.set(record.questionId, record);
+      });
+      correctAnswerRecords.forEach((record) => {
         if (!recordByQuestion.has(record.questionId)) recordByQuestion.set(record.questionId, record);
       });
       let totalCorrect = 0;
       let totalIncorrect = 0;
       questionIds.forEach((questionId) => {
-        const counts = getAnswerCounts(questionId, answerStats, wrongCountsByQuestion);
+        const counts = getAnswerCounts(questionId, answerStats, wrongCountsByQuestion, correctRecordsByQuestion);
         totalCorrect += counts.correct;
         totalIncorrect += counts.incorrect;
       });
       $("record-count").textContent = `${wrongAnswerRecords.length} 件`;
       $("correct-total").textContent = totalCorrect;
       $("incorrect-total").textContent = totalIncorrect;
+      const pastCorrectTotal = Object.entries(answerStats).reduce((total, [questionId, counts]) =>
+        total + Math.max(0, counts.correct - (correctRecordsByQuestion.get(questionId) || 0)), 0
+      );
+      const pastCorrectSummary = $("past-correct-summary");
+      pastCorrectSummary.hidden = pastCorrectTotal === 0;
+      pastCorrectSummary.textContent =
+        `過去の正解合計（詳細記録なし）: ${pastCorrectTotal} 回。日時や答えの詳細は保存されていません。`;
+      $("correct-record-count").textContent = `${correctAnswerRecords.length} 件`;
+      $("correct-record-empty").hidden = correctAnswerRecords.length > 0;
+      const correctCards = correctAnswerRecords
+        .map((record, index) => ({ record, index, location: getRecordLocation(record) }))
+        .sort((left, right) =>
+          Date.parse(right.record.timestamp) - Date.parse(left.record.timestamp)
+          || right.index - left.index
+        )
+        .map(({ record, location }) => createCorrectRecordCard(record, location));
+      $("correct-record-list").replaceChildren(...correctCards);
       const answerRows = [...questionIds]
         .map((questionId) => ({
           question: getQuestionMetadata(questionId, recordByQuestion),
-          counts: getAnswerCounts(questionId, answerStats, wrongCountsByQuestion)
+          counts: getAnswerCounts(questionId, answerStats, wrongCountsByQuestion, correctRecordsByQuestion)
         }))
-        .filter(({ question, counts }) => question && counts.correct + counts.incorrect > 0)
-        .sort((left, right) =>
-          (left.question.kanjiNumber ?? Number.MAX_SAFE_INTEGER)
-          - (right.question.kanjiNumber ?? Number.MAX_SAFE_INTEGER)
-        );
+        .filter(({ question, counts }) => question && counts.correct + counts.incorrect > 0);
+      const answerStatSortMode = $("answer-stat-sort-select").value;
+      answerRows.sort((left, right) => {
+        const leftTotal = left.counts.correct + left.counts.incorrect;
+        const rightTotal = right.counts.correct + right.counts.incorrect;
+        let countOrder = 0;
+        switch (answerStatSortMode) {
+          case "answer-desc":
+            countOrder = rightTotal - leftTotal;
+            break;
+          case "answer-asc":
+            countOrder = leftTotal - rightTotal;
+            break;
+          case "correct-desc":
+            countOrder = right.counts.correct - left.counts.correct;
+            break;
+          case "correct-asc":
+            countOrder = left.counts.correct - right.counts.correct;
+            break;
+          case "incorrect-desc":
+            countOrder = right.counts.incorrect - left.counts.incorrect;
+            break;
+          case "incorrect-asc":
+            countOrder = left.counts.incorrect - right.counts.incorrect;
+            break;
+        }
+        return countOrder || (left.question.kanjiNumber ?? Number.MAX_SAFE_INTEGER)
+          - (right.question.kanjiNumber ?? Number.MAX_SAFE_INTEGER);
+      });
       $("answer-stat-empty").hidden = answerRows.length > 0;
       $("answer-stat-summary-count").textContent = `${answerRows.length} 件`;
       $("answer-stat-list").replaceChildren(...answerRows.map(({ question, counts }) =>
@@ -525,6 +727,21 @@
         .sort((left, right) => {
           const dateOrder = Date.parse(right.record.timestamp) - Date.parse(left.record.timestamp)
             || right.index - left.index;
+          if (sortMode.startsWith("answer-")
+            || sortMode.startsWith("correct-")
+            || sortMode.startsWith("incorrect-")) {
+            const leftCounts = getAnswerCounts(left.record.questionId, answerStats, wrongCountsByQuestion, correctRecordsByQuestion);
+            const rightCounts = getAnswerCounts(right.record.questionId, answerStats, wrongCountsByQuestion, correctRecordsByQuestion);
+            const field = sortMode.split("-")[0];
+            const leftCount = field === "answer"
+              ? leftCounts.correct + leftCounts.incorrect
+              : leftCounts[field];
+            const rightCount = field === "answer"
+              ? rightCounts.correct + rightCounts.incorrect
+              : rightCounts[field];
+            const countOrder = leftCount - rightCount;
+            if (countOrder) return sortMode.endsWith("-asc") ? countOrder : -countOrder;
+          }
           if (sortMode === "number-asc" || sortMode === "number-desc") {
             if (left.kanjiNumber === null) return right.kanjiNumber === null ? dateOrder : 1;
             if (right.kanjiNumber === null) return -1;
@@ -537,24 +754,30 @@
           createRecordCard(
             record,
             index,
-            getAnswerCounts(record.questionId, answerStats, wrongCountsByQuestion),
+            getAnswerCounts(record.questionId, answerStats, wrongCountsByQuestion, correctRecordsByQuestion),
             location
           )
         );
       $("record-list").replaceChildren(...cards);
-      if (answerStatsError) {
-        $("error-state").textContent = answerStatsError;
+      const errors = [answerStatsError, correctHistoryError].filter(Boolean);
+      if (errors.length > 0) {
+        $("error-state").textContent = errors.join(" ");
         $("error-state").hidden = false;
       }
     }
 
-    function getAnswerCounts(questionId, answerStats, wrongCountsByQuestion) {
+    function getAnswerCounts(questionId, answerStats, wrongCountsByQuestion, correctRecordsByQuestion) {
       const counts = Object.hasOwn(answerStats, questionId)
         ? answerStats[questionId]
         : { correct: 0, incorrect: 0 };
+      const correctChoices = counts.correctChoices ?? 0;
+      const correctTyping = counts.correctTyping ?? 0;
       return {
-        correct: counts.correct,
-        incorrect: Math.max(counts.incorrect, wrongCountsByQuestion.get(questionId) || 0)
+        correct: Math.max(counts.correct, correctRecordsByQuestion.get(questionId) || 0),
+        incorrect: Math.max(counts.incorrect, wrongCountsByQuestion.get(questionId) || 0),
+        correctChoices,
+        correctTyping,
+        correctUnclassified: Math.max(0, counts.correct - correctChoices - correctTyping)
       };
     }
 
@@ -578,6 +801,7 @@
     }
 
     $("wrong-sort-select").addEventListener("change", renderHistory);
+    $("answer-stat-sort-select").addEventListener("change", renderHistory);
     renderHistory();
   </script>
 </body>
