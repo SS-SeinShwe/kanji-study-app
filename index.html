@@ -64,7 +64,23 @@
       box-shadow: 0 12px 35px rgba(35, 42, 34, .045);
     }
     .quiz-card { min-height: 465px; padding: 25px 28px 27px; }
+    .quiz-card:fullscreen {
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      overflow-y: auto;
+      border: 0;
+      border-radius: 0;
+      padding: clamp(20px, 4vh, 48px) clamp(20px, 6vw, 80px);
+      background: var(--paper);
+    }
+    .quiz-card:fullscreen #quiz { width: min(100%, 1050px); margin: 0 auto; }
     .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .fullscreen-button {
+      flex: none; padding: 7px 11px; border: 1px solid var(--line); border-radius: 9px;
+      color: var(--green); background: white; font-size: 12px; font-weight: 700;
+    }
+    .fullscreen-button:hover { background: var(--green-soft); }
     .question-count { color: var(--muted); font-size: 12px; font-weight: 650; }
     .progress-track { height: 5px; background: #eeeee8; border-radius: 5px; margin: 15px 0 31px; overflow: hidden; }
     .progress-bar { height: 100%; width: 0; border-radius: inherit; background: var(--green); transition: width .3s ease; }
@@ -165,10 +181,14 @@
     .settings-panel:not([open]) > .side-title { margin-bottom: 0; }
     .side-title:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 3px; }
     .setting-label { display: block; margin: 14px 0 7px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    .settings .lesson-label, .settings #lesson-select, .settings .lesson-hint { grid-column: 1 / -1; }
     select {
       width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
       color: var(--ink); background: white; font-size: 13px;
     }
+    select[multiple] { height: 190px; padding: 6px; }
+    select[multiple] option { padding: 4px 6px; }
+    .lesson-hint { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .stat-row { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 18px; padding-top: 15px; color: var(--muted); font-size: 12px; }
     .stat-row strong { color: var(--ink); }
     .tip { margin: 18px 0 0; padding: 12px; border-radius: 11px; background: #f7f5ee; color: #6f6b5d; font-size: 12px; line-height: 1.65; }
@@ -231,15 +251,16 @@
     <section class="intro">
       <div class="eyebrow">Daily kanji practice</div>
       <h1>漢字の読み方</h1>
-      <p class="subtitle">音読み・訓読み・ことばの読み方を練習しましょう。<br>ဓာတ်ပုံထဲက ကန်ဂျီတွေကို လေ့ကျင့်ပါ။</p>
+      <p class="subtitle">音読み・訓読み・ことばの読み方を練習しましょう。</p>
     </section>
 
     <div class="workspace">
-      <section class="quiz-card" aria-label="Kanji quiz">
+      <section class="quiz-card" id="quiz-card" aria-label="Kanji quiz">
         <div id="quiz">
           <div class="quiz-top">
             <span class="question-count" id="question-count">準備中…</span>
             <span class="question-label" id="category-badge"></span>
+            <button class="fullscreen-button" id="fullscreen-button" type="button" aria-pressed="false">全画面</button>
           </div>
           <div class="progress-track" aria-label="Progress"><div class="progress-bar" id="progress-bar"></div></div>
           <div id="question-area">
@@ -294,11 +315,9 @@
         <details class="settings-panel" open>
           <summary class="side-title"><span role="heading" aria-level="2">学習設定</span></summary>
           <div class="settings">
-          <label class="setting-label" for="lesson-select">レッスン</label>
-          <select id="lesson-select">
-            <option value="allweeks">ALL WEEKS · ALL DAYS</option>
+          <label class="setting-label lesson-label" for="lesson-select">レッスン</label>
+          <select id="lesson-select" multiple size="8" aria-describedby="lesson-hint">
             <optgroup label="WEEK 1">
-              <option value="week1all">ALL DAYS</option>
               <option value="week1" selected>DAY 1</option>
               <option value="week1day2">DAY 2</option>
               <option value="week1day3">DAY 3</option>
@@ -308,7 +327,6 @@
               <option value="week1day7">DAY 7</option>
             </optgroup>
             <optgroup label="WEEK 2">
-              <option value="week2all">ALL DAYS</option>
               <option value="week2day1">DAY 1</option>
               <option value="week2day2">DAY 2</option>
               <option value="week2day3">DAY 3</option>
@@ -318,7 +336,6 @@
               <option value="week2day7">DAY 7</option>
             </optgroup>
             <optgroup label="WEEK 3">
-              <option value="week3all">ALL DAYS</option>
               <option value="week3">DAY 1</option>
               <option value="week3day2">DAY 2</option>
               <option value="week3day3">DAY 3</option>
@@ -328,7 +345,6 @@
               <option value="week3day7">DAY 7</option>
             </optgroup>
             <optgroup label="WEEK 4">
-              <option value="week4all">ALL DAYS</option>
               <option value="week4">DAY 1</option>
               <option value="week4day2">DAY 2</option>
               <option value="week4day3">DAY 3</option>
@@ -371,25 +387,20 @@
               <option value="week8day7">DAY 7</option>
             </optgroup>
           </select>
+          <p class="lesson-hint" id="lesson-hint">ရက်များစွာရွေးရန် Ctrl (Mac တွင် Command) ကိုဖိထားပြီး ရွေးပါ။</p>
           <label class="setting-label" for="type-select">問題の種類</label>
           <select id="type-select">
             <option value="reading">ミックス（読み方3種類）</option>
             <option value="all">ミックス（すべて）</option>
             <option value="on">音読み</option>
             <option value="kun">訓読み</option>
-            <option value="word">ことばの読み方</option>
+            <option value="word" selected>ことばの読み方</option>
             <option value="meaning">ミャンマー語の意味</option>
           </select>
           <label class="setting-label" for="order-select">問題の順序</label>
           <select id="order-select">
             <option value="sequential" selected>順番どおり</option>
             <option value="random">順番をシャッフル</option>
-          </select>
-          <label class="setting-label" for="length-select">問題数</label>
-          <select id="length-select">
-            <option value="10">10 問</option>
-            <option value="20">20 問</option>
-            <option value="all" selected>すべて</option>
           </select>
           <label class="setting-label" for="answer-mode-select">回答方法</label>
           <select id="answer-mode-select">
@@ -412,16 +423,7 @@
       <summary class="source-card">
         <div class="source-heading"><strong>学習した写真を見る</strong><span id="source-count">元の教材 2 枚　＋</span></div>
       </summary>
-      <div class="photo-grid">
-        <figure>
-          <img id="source-image-1" src="./スクリーンショット 2026-11-30 150852.png" alt="Week 1 Day 1 kanji source, characters 禁 through 係">
-          <figcaption class="photo-caption" id="source-caption-1">教材 1 — 禁・煙・静・危・険・関・係</figcaption>
-        </figure>
-        <figure>
-          <img id="source-image-2" src="./スクリーンショット 2026-11-30 150837.png" alt="Week 1 Day 1 kanji source, characters 落 through 泳">
-          <figcaption class="photo-caption" id="source-caption-2">教材 2 — 落・石・飛・駐・捨・遊・泳</figcaption>
-        </figure>
-      </div>
+      <div class="photo-grid"></div>
     </details>
   </main>
   <footer class="shell" id="footer-label">WEEK 1 · DAY 1　—　毎日少しずつ、漢字を身につけよう。</footer>
@@ -534,56 +536,56 @@
     });
 
     function updateLesson(progress = null) {
-      const lessonKey = $("lesson-select").value;
-      let lesson = lessons[lessonKey];
-      if (lessonKey === "allweeks") {
-        const allLessons = Object.values(lessons);
-        lesson = {
-          label: "ALL WEEKS · ALL DAYS",
-          title: "All Weeks · All Days",
-          kanji: allLessons.flatMap((weekLesson) => weekLesson.kanji),
-          photos: allLessons.flatMap((weekLesson) => weekLesson.photos)
-        };
-      } else if (lessonKey === "week1all" || lessonKey === "week2all" || lessonKey === "week3all" || lessonKey === "week4all") {
-        const weekPrefix = lessonKey.replace("all", "");
-        const weekNumber = weekPrefix.replace("week", "");
-        const weekLessons = Object.entries(lessons).filter(([key]) =>
-          key === weekPrefix || key.startsWith(`${weekPrefix}day`)
-        );
-        const weekLabel = `WEEK ${weekNumber}`;
-        lesson = {
-          label: `${weekLabel} · ALL`,
-          title: `${weekLabel} · All Days`,
-          kanji: weekLessons.flatMap(([, weekLesson]) => weekLesson.kanji),
-          photos: weekLessons.flatMap(([, weekLesson]) => weekLesson.photos)
-        };
+      let selectedLessonKeys = [...$("lesson-select").selectedOptions]
+        .map((option) => option.value)
+        .filter((lessonKey) => Object.prototype.hasOwnProperty.call(lessons, lessonKey));
+      if (selectedLessonKeys.length === 0) {
+        selectedLessonKeys = ["week1"];
+        [...$("lesson-select").options].forEach((option) => {
+          option.selected = option.value === "week1";
+        });
       }
+      const lessonKey = selectedLessonKeys.join("|");
+      const selectedLessons = selectedLessonKeys.map((key) => lessons[key]);
+      const lesson = {
+        label: selectedLessons.map((selectedLesson) => selectedLesson.label).join(" + "),
+        title: selectedLessons.map((selectedLesson) => selectedLesson.title).join(" + "),
+        kanji: selectedLessons.flatMap((selectedLesson) => selectedLesson.kanji),
+        photos: selectedLessons.flatMap((selectedLesson) => selectedLesson.photos)
+      };
       wrongReviewMode = Boolean(progress?.wrongReviewMode);
-      questions = wrongReviewMode ? buildWrongReviewQuestions() : buildQuestions(lesson.kanji);
+      if (wrongReviewMode) {
+        questions = buildWrongReviewQuestions();
+      } else {
+        const lessonQuestions = buildQuestions(lesson.kanji);
+        questions = selectedLessons.length === 1
+          ? lessonQuestions
+          : [...new Map(lessonQuestions.map((question) => [question.id, question])).values()];
+      }
       if (wrongReviewMode && questions.length === 0) {
         console.warn("Saved wrong-answer review no longer has any available questions.");
         wrongReviewMode = false;
-        questions = buildQuestions(lesson.kanji);
+        const lessonQuestions = buildQuestions(lesson.kanji);
+        questions = selectedLessons.length === 1
+          ? lessonQuestions
+          : [...new Map(lessonQuestions.map((question) => [question.id, question])).values()];
       }
       if (wrongReviewMode) {
         $("week-tag").textContent = "間違い復習";
         $("footer-label").textContent = "間違えた問題だけを復習しています。";
         document.title = "漢字の読み方 | 間違い復習";
       } else {
-        const [week, day] = lesson.label.split(" · ");
-        $("week-tag").innerHTML = `${week} <span aria-hidden="true">·</span> ${day}`;
+        if (selectedLessons.length === 1) {
+          const [week, day] = lesson.label.split(" · ");
+          $("week-tag").innerHTML = `${week} <span aria-hidden="true">·</span> ${day}`;
+        } else {
+          $("week-tag").textContent = `複数 · ${selectedLessons.length} レッスン`;
+        }
         $("footer-label").textContent = `${lesson.label}　—　毎日少しずつ、漢字を身につけよう。`;
         document.title = `漢字の読み方 | ${lesson.title}`;
       }
       updateWrongReviewControls();
-      lesson.photos.forEach(([src, caption, alt], index) => {
-        const number = index + 1;
-        if ($(`source-image-${number}`)) {
-          $(`source-image-${number}`).src = src;
-          $(`source-image-${number}`).alt = alt;
-          $(`source-caption-${number}`).textContent = caption;
-        }
-      });
+      renderSourcePhotos(lesson.photos);
       if ($("source-count")) {
         $("source-count").textContent = `元の教材 ${lesson.photos.length} 枚　＋`;
       }
@@ -591,7 +593,6 @@
         && progress.lessonKey === lessonKey
         && progress.type === $("type-select").value
         && progress.order === $("order-select").value
-        && progress.length === $("length-select").value
         && progress.answerMode === $("answer-mode-select").value
         && Boolean(progress.wrongReviewMode) === wrongReviewMode;
       if (!canRestore || !restoreQuiz(progress)) {
@@ -608,10 +609,23 @@
         sourceDetails.hidden = true;
       }
     }
-    sourceDetails.querySelectorAll("img").forEach((image) => {
-      image.addEventListener("error", () => hideUnavailableSourceImage(image));
-      if (image.complete && image.naturalWidth === 0) hideUnavailableSourceImage(image);
-    });
+    function renderSourcePhotos(photos) {
+      sourceDetails.hidden = false;
+      const photoGrid = sourceDetails.querySelector(".photo-grid");
+      photoGrid.replaceChildren();
+      photos.forEach(([src, caption, alt]) => {
+        const figure = document.createElement("figure");
+        const image = document.createElement("img");
+        image.src = src;
+        image.alt = alt;
+        image.addEventListener("error", () => hideUnavailableSourceImage(image));
+        const captionElement = document.createElement("figcaption");
+        captionElement.className = "photo-caption";
+        captionElement.textContent = caption;
+        figure.append(image, captionElement);
+        photoGrid.append(figure);
+      });
+    }
     const answerArea = $("answers");
     let session = [];
     let index = 0;
@@ -886,7 +900,9 @@
 
     function buildWrongReviewQuestions() {
       const uniqueQuestions = new Map();
+      const selectedLessonKeys = [...$("lesson-select").selectedOptions].map((option) => option.value);
       wrongAnswers.forEach((record) => {
+        if (record.lessonKey && !selectedLessonKeys.includes(record.lessonKey)) return;
         const question = allQuestionsById.get(record.questionId);
         if (question && !uniqueQuestions.has(record.questionId)) {
           uniqueQuestions.set(record.questionId, question);
@@ -938,16 +954,14 @@
 
       const valid = progress
         && (
-          Object.prototype.hasOwnProperty.call(lessons, progress.lessonKey)
-          || progress.lessonKey === "allweeks"
-          || progress.lessonKey === "week1all"
-          || progress.lessonKey === "week2all"
-          || progress.lessonKey === "week3all"
-          || progress.lessonKey === "week4all"
+          typeof progress.lessonKey === "string"
+          && progress.lessonKey.split("|").length > 0
+          && progress.lessonKey.split("|").every((lessonKey) =>
+            Object.prototype.hasOwnProperty.call(lessons, lessonKey)
+          )
         )
         && ["reading", "all", "on", "kun", "word", "meaning"].includes(progress.type)
         && ["sequential", "random"].includes(progress.order)
-        && ["10", "20", "all"].includes(progress.length)
         && ["choices", "typing"].includes(progress.answerMode)
         && Array.isArray(progress.questionIndexes)
         && progress.questionIndexes.length > 0
@@ -969,10 +983,9 @@
 
     function saveProgress() {
       localStorage.setItem(quizStorageKey, JSON.stringify({
-        lessonKey: $("lesson-select").value,
+        lessonKey: [...$("lesson-select").selectedOptions].map((option) => option.value).join("|"),
         type: $("type-select").value,
         order: $("order-select").value,
-        length: $("length-select").value,
         answerMode: $("answer-mode-select").value,
         questionIndexes: session.map((question) => questions.indexOf(question)),
         index,
@@ -1078,11 +1091,7 @@
         || (selectedType === "reading" && readingTypes.includes(question.type))
         || question.type === selectedType
       );
-      const length = wrongReviewMode || $("length-select").value === "all"
-        ? available.length
-        : Number($("length-select").value);
-      const orderedQuestions = $("order-select").value === "sequential" ? available : shuffle(available);
-      session = orderedQuestions.slice(0, length);
+      session = $("order-select").value === "sequential" ? [...available] : shuffle(available);
       index = 0;
       score = 0;
       answered = false;
@@ -1111,7 +1120,7 @@
       updateFavoriteButton(current);
       const sourceLesson = lessons[current.lessonKey];
       $("question-location").textContent = `${sourceLesson?.label || "レッスン不明"} · 漢字 No. ${current.kanjiNumber ?? "?"}`;
-      const answerSource = wrongReviewMode ? [...allQuestionsById.values()] : questions;
+      const answerSource = questions;
       const answerPool = [...new Set(answerSource.filter((question) => question.type === current.type).map((question) => question.answer))];
       if ($("answer-mode-select").value === "choices"
         && (!Array.isArray(options) || options.length === 0)) {
@@ -1355,6 +1364,24 @@
         renderQuestion();
       }
     });
+    $("fullscreen-button").addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement === $("quiz-card")) {
+          await document.exitFullscreen();
+        } else {
+          await $("quiz-card").requestFullscreen();
+        }
+      } catch (error) {
+        console.error("Could not toggle quiz fullscreen mode.", error);
+        $("feedback").textContent = "全画面表示を切り替えられませんでした。ブラウザーの設定をご確認ください。";
+        $("feedback").className = "feedback bad";
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const isFullscreen = document.fullscreenElement === $("quiz-card");
+      $("fullscreen-button").textContent = isFullscreen ? "全画面を終了" : "全画面";
+      $("fullscreen-button").setAttribute("aria-pressed", String(isFullscreen));
+    });
     $("retry-wrong-button").addEventListener("click", startWrongReview);
     $("exit-wrong-review-button").addEventListener("click", () => updateLesson());
     $("favorite-button").addEventListener("click", () => {
@@ -1397,7 +1424,6 @@
     $("lesson-select").addEventListener("change", updateLesson);
     $("type-select").addEventListener("change", startQuiz);
     $("order-select").addEventListener("change", startQuiz);
-    $("length-select").addEventListener("change", startQuiz);
     $("answer-mode-select").addEventListener("change", () => {
       if (answered) {
         answerHistory[index] = {
@@ -1412,10 +1438,12 @@
     });
     const savedProgress = loadProgress();
     if (savedProgress) {
-      $("lesson-select").value = savedProgress.lessonKey;
+      const savedLessonKeys = savedProgress.lessonKey.split("|");
+      [...$("lesson-select").options].forEach((option) => {
+        option.selected = savedLessonKeys.includes(option.value);
+      });
       $("type-select").value = savedProgress.type;
       $("order-select").value = savedProgress.order;
-      $("length-select").value = savedProgress.length;
       $("answer-mode-select").value = savedProgress.answerMode;
     }
     updateLesson(savedProgress);
