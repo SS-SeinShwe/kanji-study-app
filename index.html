@@ -1191,7 +1191,7 @@
     }
 
     function normalizeTypedAnswer(value) {
-      return value.normalize("NFKC").trim().replace(/\s+/g, "");
+      return value.normalize("NFKC").trim().replace(/\s+/g, "").replace(/[~〜～]/g, "");
     }
 
     function speakCurrentReading(current) {
@@ -1222,7 +1222,10 @@
       const normalizedInput = normalizeTypedAnswer(inputValue);
       const acceptedAnswers = String(current.answer)
         .split("・")
-        .map(normalizeTypedAnswer);
+        .flatMap((answer) => {
+          const normalizedAnswer = normalizeTypedAnswer(answer);
+          return [normalizedAnswer, normalizedAnswer.replace(/\(な\)/g, "な")];
+        });
       return acceptedAnswers.includes(normalizedInput);
     }
 
