@@ -181,6 +181,8 @@
     .settings-panel:not([open]) > .side-title { margin-bottom: 0; }
     .side-title:focus-visible { outline: 3px solid rgba(36, 92, 73, .25); outline-offset: 3px; }
     .setting-label { display: block; margin: 14px 0 7px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    .setting-toggle { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .setting-toggle input { width: 16px; height: 16px; accent-color: var(--green); }
     .settings .lesson-label, .settings #lesson-select, .settings .lesson-hint { grid-column: 1 / -1; }
     select {
       width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
@@ -202,6 +204,17 @@
     .result h2 { margin: 12px 0 8px; font-size: 27px; }
     .result p { color: var(--muted); font-size: 14px; }
     .result .primary-button { margin-top: 13px; }
+    .kanji-reading-dialog {
+      width: min(100% - 32px, 390px); padding: 24px; border: 1px solid var(--line); border-radius: 18px;
+      background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgba(20, 30, 25, .2);
+    }
+    .kanji-reading-dialog::backdrop { background: rgba(25, 32, 28, .5); }
+    .kanji-reading-dialog h2 { margin: 0 0 18px; color: var(--green); font-size: 17px; }
+    .kanji-reading-character { margin: 0 0 18px; font-size: 48px; font-weight: 800; text-align: center; }
+    .kanji-reading-row { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+    .kanji-reading-label { color: var(--muted); font-size: 12px; font-weight: 750; }
+    .kanji-reading-value { font-size: 17px; font-weight: 700; }
+    .kanji-reading-dialog form { display: flex; justify-content: flex-end; margin-top: 18px; }
     .sources { margin-top: 27px; }
     .sources summary { cursor: pointer; list-style: none; }
     .sources summary::-webkit-details-marker { display: none; }
@@ -407,6 +420,10 @@
             <option value="choices" selected>選択肢から選ぶ</option>
             <option value="typing">入力して答える</option>
           </select>
+          <label class="setting-label setting-toggle" for="show-kanji-readings">
+            <input id="show-kanji-readings" type="checkbox">
+            回答後に漢字・読み方を表示
+          </label>
           <div class="stat-row"><span>今回の正解</span><strong id="score">0 / 0</strong></div>
           <p class="tip">💡 音読みはカタカナ、訓読みはひらがなで表すことが多いです。</p>
           </div>
@@ -426,6 +443,21 @@
       <div class="photo-grid"></div>
     </details>
   </main>
+  <dialog class="kanji-reading-dialog" id="kanji-reading-dialog" aria-labelledby="kanji-reading-title">
+    <h2 id="kanji-reading-title">この漢字の読み方</h2>
+    <p class="kanji-reading-character" id="kanji-reading-character"></p>
+    <div class="kanji-reading-row">
+      <span class="kanji-reading-label">音読み</span>
+      <span class="kanji-reading-value" id="kanji-on-reading"></span>
+    </div>
+    <div class="kanji-reading-row">
+      <span class="kanji-reading-label">訓読み</span>
+      <span class="kanji-reading-value" id="kanji-kun-reading"></span>
+    </div>
+    <form method="dialog">
+      <button class="primary-button" type="submit">閉じる</button>
+    </form>
+  </dialog>
   <footer class="shell" id="footer-label">WEEK 1 · DAY 1　—　毎日少しずつ、漢字を身につけよう。</footer>
 
   <script src="./kanji-data.js"></script>
@@ -437,6 +469,7 @@
     const wrongAnswersStorageKey = "kanji-wrong-answers-v1";
     const correctAnswersStorageKey = "kanji-correct-answers-v1";
     const answerStatsStorageKey = "kanji-answer-stats-v1";
+    const showKanjiReadingsStorageKey = "kanji-show-reading-popup-v1";
     const canonicalLessonKeys = [
       "week1", "week1day2", "week1day3", "week1day4", "week1day5", "week1day6", "week1day7",
       "week2day1", "week2day2", "week2day3", "week2day4", "week2day5", "week2day6", "week2day7",
@@ -475,6 +508,8 @@
           prompt: `${item.character} の音読みは何ですか？`,
           answer: item.on,
           kanji: item.character,
+          onReading: item.on,
+          kunReading: item.kun,
           word: item.character,
           myanmarMeaning: myanmarMeanings,
           example: item.example
@@ -486,6 +521,8 @@
           prompt: `${item.character} の訓読みは何ですか？`,
           answer: item.kun,
           kanji: item.character,
+          onReading: item.on,
+          kunReading: item.kun,
           word: item.character,
           myanmarMeaning: myanmarMeanings,
           example: item.example
@@ -504,6 +541,8 @@
             prompt: `${word} の読み方は何ですか？`,
             answer: reading,
             kanji: item.character,
+            onReading: item.on,
+            kunReading: item.kun,
             word,
             hint: meaning,
             myanmarMeaning,
@@ -517,6 +556,8 @@
             prompt: `${word} のミャンマー語の意味は何ですか？`,
             answer: myanmarMeaning,
             kanji: item.character,
+            onReading: item.on,
+            kunReading: item.kun,
             word,
             hint: `読み方 · ${reading}`,
             relatedReading: reading,
@@ -1244,6 +1285,7 @@
       recordAnswerOutcome(current, isCorrect, "typing");
       answerHistory[index] = { selectedAnswer, options: [] };
       showAnswerState(current);
+      showKanjiReadings(current);
       saveProgress();
     }
 
@@ -1259,7 +1301,16 @@
       recordAnswerOutcome(current, isCorrect, "choices");
       answerHistory[index] = { selectedAnswer, options: [...options] };
       showAnswerState(current);
+      showKanjiReadings(current);
       saveProgress();
+    }
+
+    function showKanjiReadings(current) {
+      if (!$("show-kanji-readings").checked) return;
+      $("kanji-reading-character").textContent = current.kanji;
+      $("kanji-on-reading").textContent = current.onReading || "—";
+      $("kanji-kun-reading").textContent = current.kunReading || "—";
+      $("kanji-reading-dialog").showModal();
     }
 
     function showAnswerState(current) {
@@ -1417,6 +1468,7 @@
         return;
       }
       if (event.key === "Enter" && answered && !isEditing && !$("question-area").hidden) {
+        if ($("kanji-reading-dialog").open) return;
         event.preventDefault();
         $("next-button").click();
       }
@@ -1438,6 +1490,11 @@
       }
       renderQuestion();
       saveProgress();
+    });
+    const showKanjiReadingsCheckbox = $("show-kanji-readings");
+    showKanjiReadingsCheckbox.checked = localStorage.getItem(showKanjiReadingsStorageKey) !== "false";
+    showKanjiReadingsCheckbox.addEventListener("change", () => {
+      localStorage.setItem(showKanjiReadingsStorageKey, String(showKanjiReadingsCheckbox.checked));
     });
     const savedProgress = loadProgress();
     if (savedProgress) {
