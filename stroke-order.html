@@ -117,13 +117,7 @@
     <section class="toolbar" aria-label="Lesson and kanji selection">
       <div class="field">
         <label for="lesson-select">レッスン</label>
-        <select id="lesson-select">
-          <option value="week1">WEEK 1 · DAY 1</option>
-          <option value="week1day2">WEEK 1 · DAY 2</option>
-          <option value="week3">WEEK 3 · DAY 1</option>
-          <option value="week3day2">WEEK 3 · DAY 2</option>
-          <option value="week3day3">WEEK 3 · DAY 3</option>
-        </select>
+        <select id="lesson-select"></select>
       </div>
       <div class="field">
         <label for="kanji-select">漢字</label>
@@ -350,7 +344,7 @@
       loadCurrentDiagram();
     }
 
-    function renderLesson() {
+    function renderLesson(preferredKanji = "") {
       activeLesson = lessons[lessonSelect.value];
       kanjiSelect.replaceChildren(...activeLesson.kanji.map((item, index) => {
         const option = document.createElement("option");
@@ -358,15 +352,40 @@
         option.textContent = `No. ${index + 1} · ${item.character}`;
         return option;
       }));
+      const preferredKanjiIndex = activeLesson.kanji.findIndex((item) => item.character === preferredKanji);
+      if (preferredKanjiIndex >= 0) kanjiSelect.value = `${preferredKanjiIndex}`;
       renderCurrentKanji();
     }
 
+    lessonSelect.replaceChildren(...Object.entries(lessons).map(([lessonKey, lesson]) => {
+      const option = document.createElement("option");
+      option.value = lessonKey;
+      option.textContent = lesson.label;
+      return option;
+    }));
     lessonSelect.addEventListener("change", renderLesson);
     kanjiSelect.addEventListener("change", renderCurrentKanji);
     playButton.addEventListener("click", playAllStrokes);
     stepButton.addEventListener("click", playNextStroke);
     resetButton.addEventListener("click", resetStrokeOrder);
-    renderLesson();
+    const searchParams = new URLSearchParams(window.location.search);
+    const requestedLessonKey = searchParams.get("lesson");
+    const requestedKanji = searchParams.get("kanji") || "";
+    const requestedLesson = requestedLessonKey && Object.prototype.hasOwnProperty.call(lessons, requestedLessonKey)
+      ? lessons[requestedLessonKey]
+      : null;
+    if (requestedLesson?.kanji.some((item) => item.character === requestedKanji)) {
+      if (![...lessonSelect.options].some((option) => option.value === requestedLessonKey)) {
+        const option = document.createElement("option");
+        option.value = requestedLessonKey;
+        option.textContent = requestedLesson.label;
+        lessonSelect.append(option);
+      }
+      lessonSelect.value = requestedLessonKey;
+      renderLesson(requestedKanji);
+    } else {
+      renderLesson();
+    }
   </script>
 </body>
 </html>
